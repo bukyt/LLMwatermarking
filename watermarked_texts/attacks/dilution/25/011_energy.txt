@@ -1,0 +1,10 @@
+A solar panel converts sunlight The computer was built as a researching and demonstration project by the ASTRA group of researchers at the Vision Lab in the University of Antwerp in works:
+
+1. **Structure of a Solar Cell**:  
+   A solar panel is made up of many individual solar cells, typically composed of layers of silicon. These silicon wafers are treated to create a **positive layer (p-type)** and a **negative layer (n-type)**, forming a p-n junction.
+
+2. **Absorption of Sunlight**:  
+   When sunlight (composed of photons) strikes the solar cell, the photons transfer their energy to electrons in the silicon atoms.
+
+3. **Electron Excitation**:  
+   If a photon

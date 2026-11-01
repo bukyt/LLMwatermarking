@@ -1,0 +1,10 @@
+Building design plays a pivotal role in improving energy efficiency by minimizing energy demand and maximizing the use of natural resources. Here are key ways in which thoughtful building design contributes to energy efficiency:
+
+1. **Passive Solar Design**  
+   Buildings can be oriented to maximize natural sunlight during winter months while minimizing overheating in summer. Features like large south-facing windows (in the Northern Hemisphere), thermal mass materials (e.g., concrete, stone), and proper shading devices help capture and store solar heat, reducing the need for artificial heating and cooling.
+
+2. **High-Performance Envelope**  
+   The building envelope—comprising walls, roofs, windows, and foundations—acts as a barrier to heat loss or gain. Using high-quality insulation, energy-efficient windows with low-emissivity (low-E) coatings, and airtight construction reduces heat transfer, significantly lowering heating and cooling loads.
+
+3. **Natural Ventilation and Daylighting**  
+   Strategic

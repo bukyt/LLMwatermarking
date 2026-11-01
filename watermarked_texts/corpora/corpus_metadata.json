@@ -1,0 +1,8 @@
+{
+  "dataset": "Salesforce/wikitext",
+  "configuration": "wikitext-2-raw-v1",
+  "split": "train",
+  "description": "Human-written Wikipedia passages used for dilution.",
+  "license": "CC-BY-SA-3.0 and GFDL; see the dataset card for terms.",
+  "dataset_card": "https://huggingface.co/datasets/Salesforce/wikitext"
+}

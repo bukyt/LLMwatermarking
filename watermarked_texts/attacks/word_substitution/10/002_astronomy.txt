@@ -1,0 +1,4 @@
+Astronomers detect planets orbiting distant whiz using several indirect method, since planet are too minuscule and too far away to be seen directly with current telescopes. The most vernacular and successful techniques include:
+
+1. **Transit Method**  
+   When a planet passes in front of its host star from our point of view (a "transit"), it briefly blocks a modest fraction of the star’s idle. This causes a slight dip in the star’s brightness, which astronomer

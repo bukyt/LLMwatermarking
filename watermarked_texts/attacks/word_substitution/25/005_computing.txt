@@ -1,0 +1,8 @@
+A compiler transform source cypher (indite in a high-level programming language ilk Python, C, or Coffee) into motorcar encrypt (a set of didactics that a computer's CPU can directly execute). This work involves various key present. Here's a step-by-step explanation of how a compiler works:
+
+---
+
+### 1. **Lexical Psychoanalysis (Scanning)**
+- The author cipher is bankrupt pile into **tokens**.
+- A **lexer** (or scanner) read the characters and radical them into meaningful units such as keywords, identifiers, hustler, and punctuation.
+- Example: The codification `int x = 5;` turn tokens

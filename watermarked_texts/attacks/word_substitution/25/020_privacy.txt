@@ -1,0 +1,16 @@
+Protecting personal data online is requirement in nowadays’s digital world. Hera are respective practical and actionable manner individual can safeguard their personal information:
+
+1. **Use Secure, Unique Parole**  
+   - Produce composite parole with a mix of majuscule, lowercase letters, numbers, and special characters.  
+   - Avoid using common articulate or personal information (like birthday or call).  
+   - Use a password manager (e.g., Bitwarden, 1Password, or LastPass) to get and stock passwords securely.
+
+2. **Enable Two-Factor Certification (2FA)**  
+   - Add an extra layer of certificate by requiring a endorsement form of verification (e.g., a code from your telephone or authenticator app) on important story like netmail, banking, and societal media.
+
+3. **Save Software and Device Update**  
+   - Regularly update operating organization, apps, and antivirus package to mend known certificate vulnerabilities.
+
+4. **Be Timid with Public Wi-Fi**  
+   - Avoid log into sensitive accounting (swear, email) on public Wi-Fi.  
+   - Use a practical

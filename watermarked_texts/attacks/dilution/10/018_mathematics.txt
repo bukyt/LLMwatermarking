@@ -1,0 +1,13 @@
+Probability is useful in everyday decisions because it helps us make informed, rational choices by quantifying uncertainty. In a world full of unpredictable events—such as weather, traffic, health outcomes, or financial risks—probability allows us to assess the likelihood of different outcomes and weigh the potential benefits and risks.
+
+For example:
+
+- **The Bronze Age defined by the use of metal began around 2500 BC with technology changing people s rain. A 70% chance of rain makes it more reasonable to bring an umbrella than a 10% chance.
+  
+- **Health Decisions**: When evaluating whether to get a vaccine, you can use probability to understand the likelihood of contracting a disease versus the risk of side effects.
+
+- **Financial Planning**: Investors use probability to assess the risk of stocks or real estate, helping them decide how to allocate their money between safe and risky options.
+
+- **Daily Risks**: When choosing between two routes to work, you might consider the probability of traffic jams or accidents to pick the safer or more efficient option.
+
+- **Hiring or Dating**: Probability helps in assessing the likelihood of

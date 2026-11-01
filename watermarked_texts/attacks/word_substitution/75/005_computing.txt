@@ -1,0 +1,8 @@
+A compiler translate author encrypt (spell in a high-level scheduling terminology comparable Python, C, or Coffee) into motorcar encrypt (a set of command that a computer's CPU can straight action). This march regard various key stage. Here's a step-by-step account of how a compiler influence:
+
+---
+
+### 1. **Lexical Psychoanalysis (Read)**
+- The rootage cipher is fracture dispirited into **item**.
+- A **lexer** (or scanner) translate the quality and grouping them into meaningful whole such as keywords, identifier, operator, and punctuation.
+- Exemplar: The encrypt `int x = 5;` suit keepsake

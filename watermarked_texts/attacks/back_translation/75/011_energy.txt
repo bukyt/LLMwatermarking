@@ -1,0 +1,4 @@
+A solar panel converts sunlight into electricity through a process known as the **photovoltaic effect**, which occurs in materials The solar cells consist of a solar panel composed of several solar cells, usually composed of silicon layers. These silicon wafers are treated to create a positive ** layer (type p)** and a negative ** layer (type n)**, forming a p-n junction. 2. **Absorption of sunlight**: When sunlight (composed of photons) strikes the solar cell, the photons transfer their energy to electrons in silicon. atoms.
+
+3. **Electron Excitation**:  
+   If a photon

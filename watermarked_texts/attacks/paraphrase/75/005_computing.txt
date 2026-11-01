@@ -1,0 +1,12 @@
+<think>
+
+</think>
+
+A compiler converts high-level source code, such as Python, C, or Java, into machine code that a computer's CPU can execute directly. This process includes multiple critical stages. Here is a detailed explanation of how a compiler functions:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The source code is divided into **tokens**.
+- A **lexer** processes the characters to identify and extract these tokens. and groups them into meaningful units such as keywords, identifiers, operators, and punctuation.
+- Example: The code `int x = 5;` becomes tokens

@@ -1,0 +1,13 @@
+**Statistical Watermarking** is a technique used to embed a hidden signal (called a watermark) into a digital media file—such as an image, audio, video, or document—such that the watermark is imperceptible to the human senses but can be detected or extracted later for authentication, copyright protection, or content tracing.
+
+Unlike visible or perceptual watermarks (which may be seen or heard), statistical watermarking relies on **statistical properties** of the data to embed and detect the watermark. The embedded signal is not directly visible or audible but is instead embedded in the statistical structure of the original content.
+
+---
+
+### ✅ Key Features of Statistical Watermarking:
+
+1. **Imperceptibility**  
+   The watermark is embedded in such a way that the original content remains unchanged in terms of visual, auditory, or sensory quality. Users cannot detect its presence.
+
+2. **Robustness**  
+   The watermark survives common operations like compression, filtering, scaling, or

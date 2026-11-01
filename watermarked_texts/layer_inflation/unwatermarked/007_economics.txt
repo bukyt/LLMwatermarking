@@ -1,0 +1,5 @@
+Inflation affects household purchasing power by reducing the amount of goods and services that a given amount of money can buy over time.
+
+Here’s how it works:
+
+1. **Weakening of Currency Value**: When inflation rises, the general price level of goods and services increases. This means each unit of currency (like a dollar or euro) buys less than it did before. For example, if a basket of basic goods (like food, housing, and transportation) costs $100 today and inflation is 5%, it will cost $105 next year. Thus, the same $100 will now only cover 9

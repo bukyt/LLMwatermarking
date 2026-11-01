@@ -1,0 +1,15 @@
+**Statistical Watermarking** is a technique used to embed a hidden signal (called a watermark) into a digital media file—such as images, audio, or videos—such that the watermark is imperceptible to human senses but can be detected or extracted later. Unlike visible or audible watermarks, statistical watermarking does not rely on altering the perceptual quality of the media. Instead, it embeds information using subtle statistical properties of the data.
+
+---
+
+### Key Concepts:
+
+#### 1. **What is a Watermark?**
+A watermark is a hidden signature or identifier embedded into a digital file. It can be used for:
+- Copyright protection
+- Authentication
+- Tracking the origin or ownership of content
+- Detecting tampering or unauthorized modifications
+
+#### 2. **Statistical Nature**
+In statistical watermarking, the watermark is embedded by modifying the statistical characteristics of the media (e.g., mean, variance, distribution, or correlation) rather than altering pixel or sample values

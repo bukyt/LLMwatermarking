@@ -1,0 +1,2 @@
+A compiler transforms the source code (written in a high-level programming language such as Python, C or Java) into a machine code (a set of instructions that a computer's CPU can execute directly). This process involves several key steps. Here is a step-by-step explanation of how a compiler works: --- ### 1. **Lexicon analysis (Scanning)** - The source code is divided into **tokens**. - A **lexer** (or scanner) reads the characters and groups them into meaningful units such as keywords, identifiers, operators, and punctuation.
+- Example: The code `int x = 5;` becomes tokens

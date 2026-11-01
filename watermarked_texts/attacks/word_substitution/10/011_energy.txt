@@ -1,0 +1,10 @@
+A solar panel converts sunlight into electricity through a process known as the **photovoltaic result**, which occurs in fabric called **semiconductors**, most usually **silicon**. Here's a step-by-step explanation of how this works:
+
+1. **Structure of a Solar Cell**:  
+   A solar panel is name up of many soul solar cells, typically composed of layers of silicon. These silicon wafers are treated to create a **positive stratum (p-type)** and a **negative layer (n-type)**, spring a p-n junction.
+
+2. **Absorption of Sunshine**:  
+   When sunlight (composed of photons) strikes the solar cell, the photons transfer their vigor to electrons in the silicon atoms.
+
+3. **Electron Fervor**:  
+   If a photon

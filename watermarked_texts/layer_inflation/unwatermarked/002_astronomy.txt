@@ -1,0 +1,4 @@
+Astronomers detect planets orbiting distant stars using several indirect methods, since planets are too small and too far away to be seen directly with current telescopes. The primary techniques include:
+
+1. **Transit Method**:  
+   This method detects a planet when it passes in front of its host star from our point of view. As the planet transits, it blocks a tiny fraction of the star's light, causing a temporary dip in brightness. By measuring the depth and

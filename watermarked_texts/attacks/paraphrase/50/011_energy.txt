@@ -1,0 +1,11 @@
+A solar panel converts <think>
+
+</think>
+
+A solar panel consists of multiple individual solar cells, usually made up of layers of silicon. These cells function by converting sunlight into electricity through a process known as the photovoltaic effect, which takes place in semiconductors, most commonly silicon. silicon wafers are treated to create a **positive layer (p-type)** and a **negative layer (n-type)**, forming a p-n junction.
+
+2. **Absorption of Sunlight**:  
+   When sunlight (composed of photons) strikes the solar cell, the photons transfer their energy to electrons in the silicon atoms.
+
+3. **Electron Excitation**:  
+   If a photon

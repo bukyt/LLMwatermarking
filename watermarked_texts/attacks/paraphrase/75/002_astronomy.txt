@@ -1,0 +1,8 @@
+Astronomers detect planets orbiting distant stars using several indirect <think>
+
+</think>
+
+Techniques, however, are necessary because planets are too small and too distant to be observed directly with existing telescopes. The most frequently used and effective approaches are as follows:
+
+1. **Transit Method**  
+   When a planet moves in front of its host star from our perspective (a "transit"), it temporarily obscures a minor portion of the star's light. This results in a slight dimming of the star's brightness, which can be detected and analyzed. a slight dip in the star’s brightness, which astronomers

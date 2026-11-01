@@ -1,0 +1,8 @@
+A compiler transforms human-readable source code (like C, Java, or Python) into a machine-executable program through a series of well-defined stages. This process is systematic and involves several key steps. Here's a breakdown of how a compiler turns source code into a program:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The source code is read character by character.
+- The compiler groups characters into meaningful units called **tokens** (e.g., keywords like `if`, operators like `+`, identifiers like `x`, numbers like `5`).
+- This step produces a **token stream** that represents the

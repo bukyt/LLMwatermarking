@@ -1,0 +1,8 @@
+A compiler transmute seed cipher (pen in a high-level program speech ilk Python, C, or Coffee) into motorcar cypher (a set of statement that a computer's CPU can direct perform). This march involve respective key shop. Here's a step-by-step account of how a compiler workplace:
+
+---
+
+### 1. **Lexical Psychoanalysis (Rake)**
+- The seed inscribe is expose downward into **keepsake**.
+- A **lexer** (or scanner) register the persona and group them into meaningful unit such as keywords, identifier, operator, and punctuation.
+- Case: The codification `int x = 5;` become item

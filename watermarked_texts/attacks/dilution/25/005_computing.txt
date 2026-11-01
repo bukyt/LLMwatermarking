@@ -1,0 +1,8 @@
+A compiler transforms source code (written in a high-level programming language like Python, C, or Java) into machine code (a The computer was built as a researching and demonstration project by the ASTRA group of researchers at the Vision Lab in how a compiler works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The source code is broken down into **tokens**.
+- A **lexer** (or scanner) reads the characters and groups them into meaningful units such as keywords, identifiers, operators, and punctuation.
+- Example: The code `int x = 5;` becomes tokens
