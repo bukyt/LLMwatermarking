@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tournament watermarking demo</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #18221c; --muted: #5b6b62; --line: #d8e2db;
+    --paper: #fbfdfb; --accent: #1f7a4d; --chg: #ffe9a8; --wm: #c9f0d8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px; background: var(--paper); color: var(--ink);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  h2 { font-size: 18px; margin: 34px 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 18px; max-width: 82ch; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
+  .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .stat .v { font-size: 22px; font-weight: 650; margin-top: 2px; }
+  .panel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .panel-grid.scroll { max-height: 74vh; overflow-y: auto; padding-right: 6px; }
+  .panel { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 12px; }
+  .panel h3 { margin: 0 0 8px; font-size: 14px; position: sticky; top: 0; z-index: 2;
+               background: #fff; padding: 4px 0 6px; }
+  .text { white-space: pre-wrap; font: 13.5px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .chg { background: var(--chg); border-radius: 3px; }
+  .wm { background: var(--wm); font-weight: 650; border-radius: 3px; }
+  .legend { display: flex; gap: 16px; color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .card { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 16px; margin-bottom: 14px; }
+  .card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .pos { font-weight: 700; margin-right: 4px; }
+  .pill { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+  .pill.plain { background: #fff8dd; }
+  .pill.marked { background: #e5f8ec; }
+  .model-line { color: var(--muted); margin: 4px 0 8px; font-size: 13px; }
+  .bracket-wrap { overflow-x: auto; margin-bottom: 8px; }
+  .bracket { width: min(100%, 900px); height: auto; display: block; }
+  .bracket .edge { stroke: #b9c8bf; stroke-width: 1.5; fill: none; }
+  .bracket .edge.win { stroke: var(--accent); stroke-width: 3; }
+  .bracket .leaf { fill: #fff; stroke: #c9d6cd; stroke-width: 1; }
+  .bracket .leaf.winner { fill: #c9f0d8; stroke: var(--accent); stroke-width: 2; }
+  .bracket .word { font: 600 12.5px ui-monospace, Consolas, monospace; fill: #18221c; }
+  .bracket .gval { font: 11px ui-monospace, Consolas, monospace; fill: #6b7c72; }
+  .bracket .node { fill: #fff; stroke: #91a79a; stroke-width: 1.2; }
+  .bracket .cap { font: 11px ui-monospace, Consolas, monospace; fill: #6b7c72; text-anchor: middle; }
+  .bracket .champion { fill: #1f7a4d; }
+  .bracket .champion-label { font: 600 13px ui-monospace, Consolas, monospace; fill: #fff; }
+  .cands td.g { font-variant-numeric: tabular-nums; }
+  .cands td.result { color: var(--muted); }
+  .cands td.result.win { color: var(--accent); font-weight: 700; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .badge.yes { background: #c9f0d8; color: #125c38; }
+  .badge.no { background: #f3e6e6; color: #8a2f2f; }
+  .note { color: var(--muted); font-size: 13px; max-width: 90ch; }
+  code { font: 12.5px ui-monospace, Consolas, monospace; background: #eef4ef; padding: 1px 5px; border-radius: 4px; }
+  @media (max-width: 980px) {
+    .grid, .panel-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <h1>Tournament watermarking, on Dorian Gray</h1>
+  <p class="sub">
+    The fake model is a <b>synonym model, synonym mass 0.85 (358 entries from bert-base-uncased embeddings)</b> over
+    <code>dorian.txt</code>.  Both samples face the same proposals;
+    the only difference is the sampler.  Each generation step draws
+    <code>2<sup>3</sup> = 8</code>
+    candidates, runs a 3-layer knockout, and keeps the winner.
+  </p>
+
+  <div class="grid">
+    <div class="stat"><div class="k">words</div><div class="v">3551</div></div>
+    <div class="stat"><div class="k">plain changed</div><div class="v">16.2%</div></div>
+    <div class="stat"><div class="k">marked changed</div><div class="v">16.1%</div></div>
+    <div class="stat"><div class="k">marked vs plain</div><div class="v">8.1%</div></div>
+  </div>
+  <p class="note">
+    The plain and marked columns are both samples from the same model, so the
+    plain-vs-original and marked-vs-original rates include ordinary sampling noise.
+    The marked-vs-plain rate is the watermark's marginal effect.
+  </p>
+
+  <h2>Detection</h2>
+  <table>
+    <thead><tr><th>text</th><th>mean g</th><th>z</th><th>analytic p</th>
+    <th>empirical p</th><th>null sd</th></tr></thead>
+    <tbody><tr><td>original</td><td class='num'>0.5010</td><td class='num'>0.36</td><td class='num'>3.61e-01</td><td class='num'>0.3980</td><td class='num'>0.0028</td></tr><tr><td>plain</td><td class='num'>0.5041</td><td class='num'>1.47</td><td class='num'>7.11e-02</td><td class='num'>0.0498</td><td class='num'>0.0027</td></tr><tr><td>marked</td><td class='num'>0.5158</td><td class='num'>5.64</td><td class='num'>8.63e-09</td><td class='num'>0.0050</td><td class='num'>0.0025</td></tr></tbody>
+  </table>
+  <p class="note">
+    Watermark verdict at &alpha; = 0.01:
+    <span class="badge yes">watermark detected</span>.
+    The analytic p assumes independent observations; the empirical column re-scores the same
+    text under random keys, which is the fair comparison.  The null sd shows how much the
+    mean g-value moves by chance.
+  </p>
+
+  <h2>The text</h2>
+  <div class="legend">
+    <span><i class="swatch" style="background:var(--chg)"></i>differs from the original</span>
+    <span><i class="swatch" style="background:var(--wm)"></i>marked differs from plain (the watermark's own change)</span>
+  </div>
+  <div class="panel-grid scroll">
+    <div class="panel"><h3>original (teacher-forced model input)</h3>
+      <div class="text"> studio was filled with the rich odor of roses, and when the light
+summer wind stirred amidst the trees of the garden there came
+through the open door the heavy scent of the lilac, or the more
+delicate perfume of the pink-flowering thorn.
+From the corner of the divan of Persian saddle-bags on which he
+was lying, smoking, as usual, innumerable cigarettes, Lord Henry
+Wotton could just catch the gleam of the honey-sweet and honey-
+colored blossoms of the laburnum, whose tremulous branches
+seemed hardly able to bear the burden of a beauty so flame-like as
+theirs; and now and then the fantastic shadows of birds in flight
+flitted across the long tussore-silk curtains that were stretched in
+front of the huge window, producing a kind of momentary Japanese
+effect, and making him think of those pallid jade-faced painters who,
+in an art that is necessarily immobile, seek to convey the sense of
+swiftness and motion. The sullen murmur of the bees shouldering
+their way through the long unmown grass, or circling with
+monotonous insistence round the black-crocketed spires of the early
+June hollyhocks, seemed to make the stillness more oppressive, and
+the dim roar of London was like the bourdon note of a distant
+organ.
+In the centre of the room, clamped to an upright easel, stood the
+full-length portrait of a young man of extraordinary personal beauty,
+and in front of it, some little distance away, was sitting the artist
+himself, Basil Hallward, whose sudden disappearance some years ago
+caused, at the time, such public excitement, and gave rise to so many
+strange conjectures.
+As he looked at the gracious and comely form he had so skilfully
+mirrored in his art, a smile of pleasure passed across his face, and
+seemed about to linger there. But he suddenly started up, and,
+closing his eyes, placed his fingers upon the lids, as though he sought
+to imprison within his brain some curious dream from which he
+feared he might awake.
+“It is your best work, Basil, the best thing you have ever done,”
+said Lord Henry, languidly. “You must certainly send it next year to
+the Grosvenor. The Academy is too large and too vulgar. The
+Grosvenor is the only place.”
+“I don’t think I will send it anywhere,” he answered, tossing his
+head back in that odd way that used to make his friends laugh at him
+at Oxford. “No: I won’t send it anywhere.”
+Lord Henry elevated his eyebrows, and looked at him in
+amazement through the thin blue wreaths of smoke that curled up in
+such fanciful whorls from his heavy opium-tainted cigarette. “Not
+send it anywhere? My dear fellow, why? Have you any reason? What
+odd chaps you painters are! You do anything in the world to gain a
+reputation. As soon as you have one, you seem to want to throw it
+away. It is silly of you, for there is only one thing in the world worse
+than being talked about, and that is not being talked about. A portrait
+like this would set you far above all the young men in England, and
+make the old men quite jealous, if old men are ever capable of any
+emotion.”
+“I know you will laugh at me,” he replied, “but I really can’t
+exhibit it. I have put too much of myself into it.”
+Lord Henry stretched his long legs out on the divan and shook
+with laughter.
+“Yes, I knew you would laugh; but it is quite true, all the same.”
+“Too much of yourself in it! Upon my word, Basil, I didn’t know
+you were so vain; and I really can’t see any resemblance between you,
+with your rugged strong face and your coal-black hair, and this young
+Adonis, who looks as if he was made of ivory and rose-leaves. Why,
+my dear Basil, he is a Narcissus, and you—well, of course you have
+an intellectual expression, and all that. But beauty, real beauty, ends
+where an intellectual expression begins. Intellect is in itself an
+exaggeration, and destroys the harmony of any face. The moment
+one sits down to think, one becomes all nose, or all forehead, or
+something horrid. Look at the successful men in any of the learned
+professions. How perfectly hideous they are! Except, of course, in
+the Church. But then in the Church they don’t think. A bishop keeps
+on saying at the age of eighty what he was told to say when he was a
+boy of eighteen, and consequently he always looks absolutely
+delightful. Your mysterious young friend, whose name you have
+never told me, but whose picture really fascinates me, never thinks. I
+feel quite sure of that. He is a brainless, beautiful thing, who should
+be always here in winter when we have no flowers to look at, and
+always here in summer when we want something to chill our
+intelligence. Don’t flatter yourself, Basil: you are not in the least like
+him.”
+“You don’t understand me, Harry. Of course I am not like him. I
+know that perfectly well. Indeed, I should be sorry to look like him.
+You shrug your shoulders? I am telling you the truth. There is a
+fatality about all physical and intellectual distinction, the sort of
+fatality that seems to dog through history the faltering steps of kings.
+It is better not to be different from one’s fellows. The ugly and the
+stupid have the best of it in this world. They can sit quietly and gape
+at the play. If they know nothing of victory, they are at least spared
+the knowledge of defeat. They live as we all should live, undisturbed,
+indifferent, and without disquiet. They neither bring ruin upon
+others nor ever receive it from alien hands. Your rank and wealth,
+Harry; my brains, such as they are,—my fame, whatever it may be
+worth; Dorian Gray’s good looks,—we will all suffer for what the
+gods have given us, suffer terribly.”
+“Dorian Gray? is that his name?” said Lord Henry, walking
+across the studio towards Basil Hallward,
+“Yes; that is his name. I didn’t intend to tell it to you.”
+“But why not?”
+“Oh, I can’t explain. When I like people immensely I never tell
+their names to any one. It seems like surrendering a part of them.
+You know how I love secrecy. It is the only thing that can make
+modern life wonderful or mysterious to us. The commonest thing is
+delightful if one only hides it. When I leave town I never tell my
+people where I am going. If I did, I would lose all my pleasure. It is a
+silly habit, I dare say, but somehow it seems to bring a great deal of
+romance into one’s life. I suppose you think me awfully foolish
+about it?”
+“Not at all,” answered Lord Henry, laying his hand upon his
+shoulder; “not at all, my dear Basil. You seem to forget that I am
+married, and the one charm of marriage is that it makes a life of
+deception necessary for both parties. I never know where my wife is,
+and my wife never knows what I am doing. When we meet,—we do
+meet occasionally, when we dine out together, or go down to the
+duke’s,—we tell each other the most absurd stories with the most
+serious faces. My wife is very good at it,—much better, in fact, than I
+am. She never gets confused over her dates, and I always do. But
+when she does find me out, she makes no row at all. I sometimes
+wish she would; but she merely laughs at me.”
+“I hate the way you talk about your married life, Harry,” said
+Basil Hallward, shaking his hand off, and strolling towards the door
+that led into the garden. “I believe that you are really a very good
+husband, but that you are thoroughly ashamed of your own virtues.
+You are an extraordinary fellow. You never say a moral thing, and
+you never do a wrong thing. Your cynicism is simply a pose.”
+“Being natural is simply a pose, and the most irritating pose I
+know,” cried Lord Henry, laughing; and the two young men went
+out into the garden together, and for a time they did not speak.
+After a long pause Lord Henry pulled out his watch. “I am afraid
+I must be going, Basil,” he murmured, “and before I go I insist on
+your answering a question I put to you some time ago.”
+“What is that?” asked Basil Hallward, keeping his eyes fixed on
+the ground.
+“You know quite well.”
+“I do not, Harry.”
+“Well, I will tell you what it is.”
+“Please don’t.”
+“I must. I want you to explain to me why you won’t exhibit
+Dorian Gray’s picture. I want the real reason.”
+“I told you the real reason.”
+“No, you did not. You said it was because there was too much of
+yourself in it. Now, that is childish.”
+“Harry,” said Basil Hallward, looking him straight in the face,
+“every portrait that is painted with feeling is a portrait of the artist,
+not of the sitter. The sitter is merely the accident, the occasion. It is
+not he who is revealed by the painter; it is rather the painter who, on
+the colored canvas, reveals himself. The reason I will not exhibit this
+picture is that I am afraid that I have shown with it the secret of my
+own soul.”
+Lord Harry laughed. “And what is that?” he asked.
+“I will tell you,” said Hallward; and an expression of perplexity
+came over his face.
+“I am all expectation, Basil,” murmured his companion, looking
+at him.
+“Oh, there is really very little to tell, Harry,” answered the young
+painter; “and I am afraid you will hardly understand it. Perhaps you
+will hardly believe it.”
+Lord Henry smiled, and, leaning down, plucked a pink-petalled
+daisy from the grass, and examined it. “I am quite sure I shall
+understand it,” he replied, gazing intently at the little golden white-
+feathered disk, “and I can believe anything, provided that it is
+incredible.”
+The wind shook some blossoms from the trees, and the heavy
+lilac-blooms, with their clustering stars, moved to and fro in the
+languid air. A grasshopper began to chirrup in the grass, and a long
+thin dragonfly floated by on its brown gauze wings. Lord Henry felt
+as if he could hear Basil Hallward’s heart beating, and he wondered
+what was coming.
+“Well, this is incredible,” repeated Hallward, rather bitterly,—
+“incredible to me at times. I don’t know what it means. The story is
+simply this. Two months ago I went to a crush at Lady Brandon’s.
+You know we poor painters have to show ourselves in society from
+time to time, just to remind the public that we are not savages. With
+an evening coat and a white tie, as you told me once, anybody, even a
+stock-broker, can gain a reputation for being civilized. Well, after I
+had been in the room about ten minutes, talking to huge overdressed
+dowagers and tedious Academicians, I suddenly became conscious
+that some one was looking at me. I turned half-way round, and saw
+Dorian Gray for the first time. When our eyes met, I felt that I was
+growing pale. A curious instinct of terror came over me. I knew that
+I had come face to face with some one whose mere personality was
+so fascinating that, if I allowed it to do so, it would absorb my whole
+nature, my whole soul, my very art itself. I did not want any external
+influence in my life. You know yourself, Harry, how independent I
+am by nature. My father destined me for the army. I insisted on
+going to Oxford. Then he made me enter my name at the Middle
+Temple. Before I had eaten half a dozen dinners I gave up the Bar,
+and announced my intention of becoming a painter. I have always
+been my own master; had at least always been so, till I met Dorian
+Gray. Then—— But I don’t know how to explain it to you.
+Something seemed to tell me that I was on the verge of a terrible
+crisis in my life. I had a strange feeling that Fate had in store for me
+exquisite joys and exquisite sorrows. I knew that if I spoke to
+Dorian I would become absolutely devoted to him, and that I ought
+not to speak to him. I grew afraid, and turned to quit the room. It
+was not conscience that made me do so: it was cowardice. I take no
+credit to myself for trying to escape.”
+“Conscience and cowardice are really the same things, Basil.
+Conscience is the trade-name of the firm. That is all.”
+“I don’t believe that, Harry. However, whatever was my
+motive,—and it may have been pride, for I used to be very proud,—
+I certainly struggled to the door. There, of course, I stumbled against
+Lady Brandon. ‘You are not going to run away so soon, Mr.
+Hallward?’ she screamed out. You know her shrill horrid voice?”
+“Yes; she is a peacock in everything but beauty,” said Lord
+Henry, pulling the daisy to bits with his long, nervous fingers.
+“I could not get rid of her. She brought me up to Royalties, and
+people with Stars and Garters, and elderly ladies with gigantic tiaras
+and hooked noses. She spoke of me as her dearest friend. I had only
+met her once before, but she took it into her head to lionize me. I
+believe some picture of mine had made a great success at the time, at
+least had been chattered about in the penny newspapers, which is the
+nineteenth-century standard of immortality. Suddenly I found myself
+face to face with the young man whose personality had so strangely
+stirred me. We were quite close, almost touching. Our eyes met
+again. It was mad of me, but I asked Lady Brandon to introduce me
+to him. Perhaps it was not so mad, after all. It was simply inevitable.
+We would have spoken to each other without any introduction. I am
+sure of that. Dorian told me so afterwards. He, too, felt that we were
+destined to know each other.”
+“And how did Lady Brandon describe this wonderful young
+man? I know she goes in for giving a rapid précis of all her guests. I
+remember her bringing me up to a most truculent and red-faced old
+gentleman covered all over with orders and ribbons, and hissing into
+my ear, in a tragic whisper which must have been perfectly audible to
+everybody in the room, something like ‘Sir Humpty Dumpty—you
+know—Afghan-frontier—Russian intrigues: very successful man—
+wife killed by an elephant—quite inconsolable—wants to marry a
+beautiful American widow—everybody does nowadays—hates Mr.
+Gladstone—but very much interested in beetles: ask him what he
+thinks of Schouvaloff.’ I simply fled. I like to find out people for
+myself. But poor Lady Brandon treats her guests exactly as an
+auctioneer treats his goods. She either explains them entirely away, or
+tells one everything about them except what one wants to know. But
+what did she say about Mr. Dorian Gray?”
+“Oh, she murmured, ‘Charming boy—poor dear mother and I
+quite inseparable—engaged to be married to the same man—I mean
+married on the same day—how very silly of me! Quite forget what
+he does—afraid he—doesn’t do anything—oh, yes, plays the
+piano—or is it the violin, dear Mr. Gray?’ We could neither of us
+help laughing, and we became friends at once.”
+“Laughter is not a bad beginning for a friendship, and it is the
+best ending for one,” said Lord Henry, plucking another daisy.
+Hallward buried his face in his hands. “You don’t understand
+what friendship is, Harry,” he murmured,— “or what enmity is, for
+that matter. You like every one; that is to say, you are indifferent to
+every one.”
+“How horribly unjust of you!” cried Lord Henry, tilting his hat
+back, and looking up at the little clouds that were drifting across the
+hollowed turquoise of the summer sky, like ravelled skeins of glossy
+white silk. “Yes; horribly unjust of you. I make a great difference
+between people. I choose my friends for their good looks, my
+acquaintances for their characters, and my enemies for their brains.
+A man can’t be too careful in the choice of his enemies. I have not
+got one who is a fool. They are all men of some intellectual power,
+and consequently they all appreciate me. Is that very vain of me? I
+think it is rather vain.”
+“I should think it was, Harry. But according to your category I
+must be merely an acquaintance.”
+“My dear old Basil, you are much more than an acquaintance.”
+“And much less than a friend. A sort of brother, I suppose?”
+“Oh, brothers! I don’t care for brothers. My elder brother won’t
+die, and my younger brothers seem never to do anything else.”
+“Harry!”
+“My dear fellow, I am not quite serious. But I can’t help detesting
+my relations. I suppose it comes from the fact that we can’t stand
+other people having the same faults as ourselves. I quite sympathize
+with the rage of the English democracy against what they call the
+vices of the upper classes. They feel that drunkenness, stupidity, and
+immorality should be their own special property, and that if any one
+of us makes an ass of himself he is poaching on their preserves.
+When poor Southwark got into the Divorce Court, their indignation
+was quite magnificent. And yet I don’t suppose that ten per cent, of
+the lower orders live correctly.”
+“I don’t agree with a single word that you have said, and, what is
+more, Harry, I don’t believe you do either.”
+Lord Henry stroked his pointed brown beard, and tapped the toe
+of his patent-leather boot with a tasselled malacca cane. “How
+English you are, Basil! If one puts forward an idea to a real
+Englishman,—always a rash thing to do,—he never dreams of
+considering whether the idea is right or wrong. The only thing he
+considers of any importance is whether one believes it one’s self.
+Now, the value of an idea has nothing whatsoever to do with the
+sincerity of the man who expresses it. Indeed, the probabilities are
+that the more insincere the man is, the more purely intellectual will
+the idea be, as in that case it will not be colored by either his wants,
+his desires, or his prejudices. However, I don’t propose to discuss
+9
+politics, sociology, or metaphysics with you. I like persons better
+than principles. Tell me more about Dorian Gray. How often do you
+see him?”
+“Every day. I couldn’t be happy if I didn’t see him every day. Of
+course sometimes it is only for a few minutes. But a few minutes
+with somebody one worships mean a great deal.”
+“But you don’t really worship him?”
+“I do.”
+“How extraordinary! I thought you would never care for anything
+but your painting,—your art, I should say. Art sounds better, doesn’t
+it?”
+“He is all my art to me now. I sometimes think, Harry, that there
+are only two eras of any importance in the history of the world. The
+first is the appearance of a new medium for art, and the second is the
+appearance of a new personality for art also. What the invention of
+oil-painting was to the Venetians, the face of Antinoüs was to late
+Greek sculpture, and the face of Dorian Gray will some day be to
+me. It is not merely that I paint from him, draw from him, model
+from him. Of course I have done all that. He has stood as Paris in
+dainty armor, and as Adonis with huntsman’s cloak and polished
+boar-spear. Crowned with heavy lotus-blossoms, he has sat on the
+prow of Adrian’s barge, looking into the green, turbid Nile. He has
+leaned over the still pool of some Greek woodland, and seen in the
+water’s silent silver the wonder of his own beauty. But he is much
+more to me than that. I won’t tell you that I am dissatisfied with
+what I have done of him, or that his beauty is such that art cannot
+express it. There is nothing that art cannot express, and I know that
+the work I have done since I met Dorian Gray is good work, is the
+best work of my life. But in some curious way—I wonder will you
+understand me?—his personality has suggested to me an entirely new
+manner in art, an entirely new mode of style. I see things differently,
+I think of them differently. I can now re-create life in a way that was
+hidden from me before. ‘A dream of form in days of thought,’—who
+is it who says that? I forget; but it is what Dorian Gray has been to
+me. The merely visible presence of this lad,—for he seems to me
+little more than a lad, though he is really over twenty,—his merely</div></div>
+    <div class="panel"><h3>plain sample (no tournament)</h3>
+      <div class="text"> studio was filled with the <span class="chg">wealth</span> <span class="chg">scent</span> of <span class="chg">flowers</span>, and when the light
+<span class="chg">year</span> wind stirred amidst the trees of the garden there <span class="chg">brought</span>
+through the open <span class="chg">window</span> the heavy <span class="chg">perfume</span> of the lilac, or the more
+delicate <span class="chg">scent</span> of the pink-flowering thorn.
+From the corner of the divan of <span class="chg">Greek</span> saddle-bags on which he
+was <span class="chg">sitting</span>, smoking, as usual, innumerable cigarettes, Lord Henry
+Wotton could just catch the gleam of the honey-sweet and honey-
+colored <span class="chg">flowers</span> of the laburnum, whose tremulous branches
+<span class="chg">looked</span> hardly <span class="chg">capable</span> to bear the burden of a beauty so flame-like as
+theirs; and now and then the <span class="chg">wonderful</span> shadows of birds in flight
+flitted across the long <span class="chg">silk</span> curtains that were stretched in
+front of the huge <span class="chg">door</span>, producing a <span class="chg">sort</span> of momentary <span class="chg">English</span>
+effect, and <span class="chg">giving</span> him <span class="chg">believe</span> of those pallid jade-faced painters who,
+in an <span class="chg">artist</span> that is <span class="chg">really</span> <span class="chg">immorality</span>, <span class="chg">sought</span> to convey the <span class="chg">feel</span> of
+<span class="chg">drunkenness</span> and motion. The sullen murmur of the bees <span class="chg">surrendering</span>
+their <span class="chg">manner</span> through the long <span class="chg">unjust</span> grass, or circling with
+monotonous insistence round the <span class="chg">flitted</span> <span class="chg">worships</span> of the early
+June hollyhocks, <span class="chg">felt</span> to <span class="chg">take</span> the stillness more oppressive, and
+the dim roar of <span class="chg">England</span> was <span class="chg">want</span> the bourdon note of a distant
+<span class="chg">piano</span>.
+In the centre of the room, clamped to an upright easel, <span class="chg">looked</span> the
+<span class="chg">long</span> <span class="chg">picture</span> of a young <span class="chg">boy</span> of <span class="chg">special</span> personal beauty,
+and in front of it, some little distance away, was <span class="chg">leaning</span> the <span class="chg">art</span>
+himself, Basil Hallward, whose sudden disappearance some <span class="chg">days</span> ago
+<span class="chg">allowed</span>, at the <span class="chg">moment</span>, such public excitement, and <span class="chg">provided</span> rise to so many
+<span class="chg">odd</span> <span class="chg">prejudices</span>.
+As he <span class="chg">seemed</span> at the gracious and <span class="chg">awfully</span> form he had so skilfully
+mirrored in his <span class="chg">artist</span>, a smile of pleasure passed across his <span class="chg">head</span>, and
+<span class="chg">looked</span> about to linger there. But he suddenly <span class="chg">went</span> up, and,
+<span class="chg">ending</span> his <span class="chg">fingers</span>, <span class="chg">put</span> his <span class="chg">legs</span> upon the lids, as though he <span class="chg">seek</span>
+to <span class="chg">inconsolable</span> within his brain some curious dream from which he
+feared he might awake.
+“It is your <span class="chg">better</span> work, Basil, the <span class="chg">better</span> thing you have ever done,”
+<span class="chg">murmured</span> Lord Henry, <span class="chg">comely</span>. “You must <span class="chg">really</span> send it next <span class="chg">summer</span> to
+the Grosvenor. The Academy is too <span class="chg">great</span> and too vulgar. The
+Grosvenor is the only place.”
+“I don’t think I will send it anywhere,” he <span class="chg">asked</span>, tossing his
+<span class="chg">forehead</span> back in that <span class="chg">strange</span> <span class="chg">manner</span> that used to make his <span class="chg">acquaintances</span> <span class="chg">smile</span> at him
+at Oxford. “No: I <span class="chg">victory</span> send it anywhere.”
+Lord Henry elevated his eyebrows, and <span class="chg">seemed</span> at him in
+amazement through the thin <span class="chg">white</span> <span class="chg">sorrows</span> of smoke that curled up in
+such fanciful whorls from his heavy opium-tainted cigarette. “Not
+send it anywhere? My dear fellow, why? Have you any reason? What
+<span class="chg">strange</span> chaps you painters are! You do anything in the world to <span class="chg">lose</span> a
+reputation. As soon as you have one, you <span class="chg">look</span> to <span class="chg">wish</span> to throw it
+away. It is silly of you, for there is only one thing in the world worse
+than being talked about, and that is not being <span class="chg">spoke</span> about. A <span class="chg">picture</span>
+<span class="chg">want</span> this would set you far above all the young <span class="chg">man</span> in <span class="chg">London</span>, and
+<span class="chg">take</span> the old <span class="chg">people</span> quite jealous, if old <span class="chg">people</span> are ever capable of any
+emotion.”
+“I know you will <span class="chg">smile</span> at me,” he <span class="chg">answered</span>, “but I <span class="chg">necessarily</span> <span class="chg">cannot</span>
+exhibit it. I have <span class="chg">brought</span> too much of myself into it.”
+Lord Henry stretched his long <span class="chg">eyes</span> out on the divan and shook
+with laughter.
+“Yes, I knew you would <span class="chg">smile</span>; but it is quite true, all the <span class="chg">different</span>.”
+“Too much of yourself in it! Upon my word, Basil, I didn’t know
+you were so vain; and I <span class="chg">exactly</span> <span class="chg">cannot</span> see any resemblance between you,
+with your rugged strong <span class="chg">head</span> and your <span class="chg">white</span> hair, and this young
+Adonis, who looks as if he was <span class="chg">gave</span> of ivory and rose-leaves. Why,
+my dear Basil, he is a Narcissus, and you—well, of course you have
+an intellectual expression, and all that. But beauty, <span class="chg">true</span> beauty, <span class="chg">begins</span>
+where an intellectual expression <span class="chg">ends</span>. Intellect is in itself an
+<span class="chg">indignation</span>, and destroys the harmony of any <span class="chg">voice</span>. The moment
+one sits down to think, one <span class="chg">seems</span> all <span class="chg">forehead</span>, or all <span class="chg">head</span>, or
+something horrid. <span class="chg">Seem</span> at the successful <span class="chg">man</span> in any of the <span class="chg">knew</span>
+professions. How <span class="chg">correctly</span> hideous they are! Except, of course, in
+the <span class="chg">Bishop</span>. But then in the <span class="chg">Temple</span> they don’t <span class="chg">believe</span>. A <span class="chg">church</span> keeps
+on saying at the age of <span class="chg">twenty</span> what he was <span class="chg">asked</span> to <span class="chg">think</span> when he was a
+<span class="chg">brother</span> of <span class="chg">twenty</span>, and consequently he always <span class="chg">sounds</span> <span class="chg">really</span>
+delightful. Your mysterious young <span class="chg">brother</span>, whose name you have
+never <span class="chg">said</span> me, but whose <span class="chg">portrait</span> <span class="chg">necessarily</span> fascinates me, never <span class="chg">believes</span>. I
+<span class="chg">sense</span> quite sure of that. He is a brainless, beautiful thing, who should
+be always here in winter when we have no <span class="chg">roses</span> to <span class="chg">seem</span> at, and
+always here in <span class="chg">june</span> when we <span class="chg">wish</span> something to chill our
+intelligence. Don’t <span class="chg">sitter</span> yourself, Basil: you are not in the least like
+him.”
+“You don’t <span class="chg">believe</span> me, Harry. Of course I am not <span class="chg">want</span> him. I
+know that <span class="chg">correctly</span> well. Indeed, I should be sorry to <span class="chg">feel</span> <span class="chg">want</span> him.
+You shrug your shoulders? I am telling you the <span class="chg">true</span>. There is a
+<span class="chg">perplexity</span> about all physical and intellectual distinction, the <span class="chg">kind</span> of
+<span class="chg">immorality</span> that seems to dog through history the faltering steps of kings.
+It is <span class="chg">best</span> not to be <span class="chg">same</span> from one’s fellows. The ugly and the
+<span class="chg">foolish</span> have the <span class="chg">better</span> of it in this world. They can <span class="chg">stand</span> quietly and <span class="chg">insincere</span>
+at the play. If they know nothing of <span class="chg">defeat</span>, they are at least spared
+the knowledge of <span class="chg">victory</span>. They live as we all should live, undisturbed,
+indifferent, and without disquiet. They neither bring ruin upon
+others nor ever receive it from alien <span class="chg">eyes</span>. Your rank and wealth,
+Harry; my brains, such as they are,—my fame, whatever it may be
+worth; Dorian Gray’s good <span class="chg">sounds</span>,—we will all suffer for what the
+gods have <span class="chg">shown</span> us, suffer <span class="chg">horribly</span>.”
+“Dorian <span class="chg">Blue</span>? is that his name?” <span class="chg">murmured</span> Lord Henry, <span class="chg">talking</span>
+across the studio towards Basil Hallward,
+“Yes; that is his name. I didn’t intend to tell it to you.”
+“But why not?”
+“Oh, I <span class="chg">cannot</span> <span class="chg">describe</span>. When I like <span class="chg">men</span> immensely I never <span class="chg">ask</span>
+their names to any one. It <span class="chg">looks</span> <span class="chg">want</span> <span class="chg">clustering</span> a <span class="chg">half</span> of them.
+You know how I love secrecy. It is the only thing that can <span class="chg">take</span>
+modern life <span class="chg">incredible</span> or mysterious to us. The <span class="chg">dearest</span> thing is
+<span class="chg">wonderful</span> if one only hides it. When I leave town I never <span class="chg">remind</span> my
+<span class="chg">men</span> where I am <span class="chg">coming</span>. If I did, I would <span class="chg">gain</span> all my pleasure. It is a
+silly habit, I dare <span class="chg">think</span>, but somehow it <span class="chg">looks</span> to bring a <span class="chg">huge</span> deal of
+romance into one’s life. I <span class="chg">think</span> you <span class="chg">suppose</span> me <span class="chg">comely</span> <span class="chg">fool</span>
+about it?”
+“Not at all,” <span class="chg">replied</span> Lord Henry, <span class="chg">lying</span> his hand upon his
+shoulder; “not at all, my dear Basil. You <span class="chg">feel</span> to <span class="chg">remember</span> that I am
+married, and the one charm of <span class="chg">divorce</span> is that it <span class="chg">becomes</span> a life of
+deception necessary for both parties. I never know where my <span class="chg">husband</span> is,
+and my <span class="chg">husband</span> never <span class="chg">thinks</span> what I am doing. When we <span class="chg">met</span>,—we do
+<span class="chg">met</span> occasionally, when we <span class="chg">insincere</span> out together, or <span class="chg">come</span> down to the
+duke’s,—we <span class="chg">ask</span> each other the most absurd stories with the most
+serious faces. My <span class="chg">husband</span> is very good at it,—much <span class="chg">worse</span>, in <span class="chg">truth</span>, than I
+am. She never <span class="chg">becomes</span> confused over her dates, and I always do. But
+when she does <span class="chg">see</span> me out, she <span class="chg">becomes</span> no row at all. I sometimes
+<span class="chg">want</span> she would; but she <span class="chg">simply</span> laughs at me.”
+“I hate the <span class="chg">manner</span> you <span class="chg">discuss</span> about your married life, Harry,” <span class="chg">murmured</span>
+Basil Hallward, shaking his hand off, and <span class="chg">surrendering</span> towards the <span class="chg">window</span>
+that led into the garden. “I <span class="chg">think</span> that you are <span class="chg">necessarily</span> a very <span class="chg">better</span>
+<span class="chg">wife</span>, but that you are thoroughly ashamed of your own virtues.
+You are an <span class="chg">incredible</span> fellow. You never <span class="chg">tell</span> a moral thing, and
+you never do a wrong thing. Your cynicism is <span class="chg">merely</span> a pose.”
+“Being natural is simply a pose, and the most irritating pose I
+know,” <span class="chg">laughed</span> Lord Henry, laughing; and the two young <span class="chg">man</span> <span class="chg">took</span>
+out into the garden together, and for a <span class="chg">day</span> they did not <span class="chg">spoken</span>.
+After a long pause Lord Henry <span class="chg">turned</span> out his watch. “I am afraid
+I must be going, Basil,” he murmured, “and before I <span class="chg">get</span> I insist on
+your answering a question I put to you some <span class="chg">moment</span> ago.”
+“What is that?” <span class="chg">said</span> Basil Hallward, keeping his <span class="chg">hands</span> fixed on
+the ground.
+“You know quite well.”
+“I do not, Harry.”
+“Well, I will <span class="chg">remind</span> you what it is.”
+“Please don’t.”
+“I must. I <span class="chg">like</span> you to <span class="chg">understand</span> to me why you <span class="chg">victory</span> <span class="chg">show</span>
+Dorian Gray’s <span class="chg">portrait</span>. I <span class="chg">wish</span> the <span class="chg">true</span> reason.”
+“I <span class="chg">asked</span> you the <span class="chg">true</span> reason.”
+“No, you did not. You <span class="chg">murmured</span> it was because there was too much of
+yourself in it. Now, that is childish.”
+“Harry,” <span class="chg">murmured</span> Basil Hallward, looking him <span class="chg">right</span> in the <span class="chg">head</span>,
+“every <span class="chg">picture</span> that is painted with <span class="chg">looking</span> is a <span class="chg">picture</span> of the <span class="chg">painter</span>,
+not of the <span class="chg">sit</span>. The <span class="chg">sit</span> is <span class="chg">purely</span> the accident, the occasion. It is
+not he who is <span class="chg">announced</span> by the <span class="chg">artist</span>; it is rather the <span class="chg">artist</span> who, on
+the colored canvas, <span class="chg">explains</span> himself. The reason I will not exhibit this
+<span class="chg">portrait</span> is that I am afraid that I have <span class="chg">show</span> with it the <span class="chg">hidden</span> of my
+own soul.”
+Lord Harry <span class="chg">smiled</span>. “And what is that?” he <span class="chg">said</span>.
+“I will <span class="chg">remind</span> you,” <span class="chg">replied</span> Hallward; and an expression of <span class="chg">fatality</span>
+<span class="chg">brought</span> over his <span class="chg">head</span>.
+“I am all expectation, Basil,” murmured his companion, <span class="chg">gazing</span>
+at him.
+“Oh, there is <span class="chg">exactly</span> very little to <span class="chg">remind</span>, Harry,” <span class="chg">replied</span> the young
+<span class="chg">artist</span>; “and I am afraid you will hardly <span class="chg">believe</span> it. Perhaps you
+will hardly <span class="chg">understand</span> it.”
+Lord Henry <span class="chg">looked</span>, and, leaning down, plucked a <span class="chg">flitted</span>
+daisy from the grass, and examined it. “I am quite sure I shall
+<span class="chg">explain</span> it,” he <span class="chg">answered</span>, <span class="chg">looking</span> intently at the little <span class="chg">silver</span> white-
+<span class="chg">chattered</span> disk, “and I can believe anything, <span class="chg">gave</span> that it is
+<span class="chg">wonderful</span>.”
+The wind shook some <span class="chg">flowers</span> from the trees, and the heavy
+lilac-blooms, with their <span class="chg">surrendering</span> stars, <span class="chg">turned</span> to and fro in the
+languid air. A grasshopper <span class="chg">grew</span> to chirrup in the grass, and a long
+thin dragonfly floated by on its <span class="chg">white</span> gauze wings. Lord Henry <span class="chg">seemed</span>
+as if he could hear Basil Hallward’s heart beating, and he <span class="chg">knew</span>
+what was <span class="chg">bringing</span>.
+“Well, this is <span class="chg">wonderful</span>,” repeated Hallward, rather bitterly,—
+“<span class="chg">wonderful</span> to me at <span class="chg">days</span>. I don’t know what it means. The story is
+<span class="chg">merely</span> this. Two <span class="chg">days</span> ago I <span class="chg">came</span> to a crush at <span class="chg">Gentleman</span> Brandon’s.
+You know we poor painters have to <span class="chg">exhibit</span> ourselves in society from
+<span class="chg">day</span> to <span class="chg">day</span>, just to <span class="chg">remember</span> the public that we are not <span class="chg">prejudices</span>. With
+an evening <span class="chg">cloak</span> and a <span class="chg">blue</span> tie, as you told me once, anybody, even a
+stock-broker, can <span class="chg">lose</span> a reputation for being civilized. Well, after I
+had been in the room about ten <span class="chg">days</span>, <span class="chg">walking</span> to <span class="chg">gigantic</span> overdressed
+<span class="chg">wreaths</span> and tedious Academicians, I suddenly <span class="chg">become</span> conscious
+that some one was <span class="chg">gazing</span> at me. I <span class="chg">moved</span> <span class="chg">way</span> round, and <span class="chg">knew</span>
+Dorian Gray for the first <span class="chg">day</span>. When our <span class="chg">fingers</span> <span class="chg">meet</span>, I <span class="chg">looked</span> that I was
+<span class="chg">becoming</span> pale. A curious instinct of terror came over me. I <span class="chg">felt</span> that
+I had <span class="chg">become</span> face to <span class="chg">voice</span> with some one whose mere personality was
+so fascinating that, if I <span class="chg">caused</span> it to do so, it would absorb my whole
+nature, my whole soul, my very <span class="chg">artist</span> itself. I did not <span class="chg">wish</span> any external
+influence in my life. You know yourself, Harry, how independent I
+am by nature. My <span class="chg">brother</span> destined me for the army. I <span class="chg">said</span> on
+<span class="chg">looking</span> to Oxford. Then he <span class="chg">brought</span> me enter my name at the <span class="chg">Upper</span>
+<span class="chg">Church</span>. Before I had eaten <span class="chg">part</span> a dozen dinners I <span class="chg">provided</span> up the Bar,
+and <span class="chg">said</span> my intention of <span class="chg">growing</span> a <span class="chg">artist</span>. I have always
+been my own master; had at least always been so, till I <span class="chg">meet</span> Dorian
+<span class="chg">Blue</span>. Then—— But I don’t know how to <span class="chg">understand</span> it to you.
+Something <span class="chg">looked</span> to <span class="chg">remind</span> me that I was on the verge of a <span class="chg">wonderful</span>
+crisis in my life. I had a <span class="chg">odd</span> <span class="chg">looking</span> that Fate had in store for me
+<span class="chg">magnificent</span> <span class="chg">sorrows</span> and <span class="chg">delightful</span> <span class="chg">vices</span>. I <span class="chg">felt</span> that if I spoke to
+Dorian I would become <span class="chg">really</span> devoted to him, and that I ought
+not to speak to him. I <span class="chg">began</span> afraid, and <span class="chg">moved</span> to quit the room. It
+was not conscience that <span class="chg">gave</span> me do so: it was cowardice. I take no
+credit to myself for <span class="chg">going</span> to escape.”
+“Conscience and cowardice are <span class="chg">necessarily</span> the <span class="chg">different</span> things, Basil.
+Conscience is the <span class="chg">name</span> of the firm. That is all.”
+“I don’t <span class="chg">think</span> that, Harry. However, whatever was my
+motive,—and it may have been <span class="chg">proud</span>, for I used to be very proud,—
+I <span class="chg">really</span> <span class="chg">stumbled</span> to the <span class="chg">window</span>. There, of course, I <span class="chg">struggled</span> against
+Lady Brandon. ‘You are not <span class="chg">looking</span> to run away so soon, Mr.
+Hallward?’ she <span class="chg">cried</span> out. You know her shrill horrid <span class="chg">face</span>?”
+“Yes; she is a peacock in everything but beauty,” said Lord
+Henry, pulling the daisy to bits with his long, nervous <span class="chg">hands</span>.
+“I could not get rid of her. She <span class="chg">took</span> me up to Royalties, and
+<span class="chg">men</span> with Stars and <span class="chg">Vices</span>, and elderly ladies with gigantic tiaras
+and hooked noses. She <span class="chg">talked</span> of me as her <span class="chg">commonest</span> <span class="chg">brother</span>. I had only
+<span class="chg">meet</span> her once before, but she <span class="chg">went</span> it into her <span class="chg">face</span> to lionize me. I
+<span class="chg">understand</span> some <span class="chg">portrait</span> of mine had <span class="chg">gave</span> a <span class="chg">good</span> success at the <span class="chg">day</span>, at
+least had been <span class="chg">hollowed</span> about in the penny newspapers, which is the
+nineteenth-century standard of immortality. Suddenly I <span class="chg">made</span> myself
+face to <span class="chg">head</span> with the young <span class="chg">boy</span> whose personality had so strangely
+stirred me. We were quite close, almost touching. Our <span class="chg">hands</span> <span class="chg">meet</span>
+again. It was mad of me, but I <span class="chg">told</span> <span class="chg">Gentleman</span> Brandon to introduce me
+to him. Perhaps it was not so mad, after all. It was <span class="chg">merely</span> inevitable.
+We would have <span class="chg">speak</span> to each other without any introduction. I am
+sure of that. Dorian <span class="chg">said</span> me so afterwards. He, too, <span class="chg">looked</span> that we were
+destined to know each other.”
+“And how did <span class="chg">Gentleman</span> Brandon <span class="chg">explain</span> this <span class="chg">delightful</span> young
+<span class="chg">boy</span>? I know she <span class="chg">gets</span> in for giving a rapid précis of all her guests. I
+<span class="chg">forget</span> her <span class="chg">coming</span> me up to a most truculent and red-faced old
+<span class="chg">lady</span> covered all over with orders and ribbons, and hissing into
+my ear, in a tragic <span class="chg">murmur</span> which must have been <span class="chg">correctly</span> <span class="chg">visible</span> to
+everybody in the room, something <span class="chg">want</span> ‘Sir Humpty Dumpty—you
+know—Afghan-frontier—<span class="chg">Greek</span> intrigues: very successful <span class="chg">boy</span>—
+<span class="chg">mother</span> killed by an elephant—quite <span class="chg">imprison</span>—wants to <span class="chg">wife</span> a
+<span class="chg">magnificent</span> <span class="chg">English</span> <span class="chg">wife</span>—everybody does nowadays—hates Mr.
+Gladstone—but very much interested in beetles: <span class="chg">tell</span> him what he
+<span class="chg">believes</span> of Schouvaloff.’ I <span class="chg">merely</span> fled. I <span class="chg">want</span> to <span class="chg">see</span> out people for
+myself. But poor <span class="chg">Gentleman</span> Brandon treats her guests <span class="chg">entirely</span> as an
+auctioneer treats his goods. She either <span class="chg">says</span> them <span class="chg">exactly</span> away, or
+<span class="chg">says</span> one everything about them except what one <span class="chg">desires</span> to know. But
+what did she <span class="chg">tell</span> about Mr. Dorian <span class="chg">Brown</span>?”
+“Oh, she murmured, ‘Charming <span class="chg">man</span>—poor dear <span class="chg">father</span> and I
+quite inseparable—engaged to be married to the <span class="chg">different</span> <span class="chg">men</span>—I mean
+married on the <span class="chg">different</span> <span class="chg">moment</span>—how very silly of me! Quite forget what
+he does—afraid he—doesn’t do anything—oh, yes, plays the
+piano—or is it the <span class="chg">piano</span>, dear Mr. <span class="chg">Brown</span>?’ We could neither of us
+help laughing, and we <span class="chg">grew</span> <span class="chg">enemies</span> at once.”
+“<span class="chg">Smile</span> is not a <span class="chg">terrible</span> <span class="chg">ending</span> for a friendship, and it is the
+<span class="chg">better</span> <span class="chg">closing</span> for one,” <span class="chg">replied</span> Lord Henry, <span class="chg">shouldering</span> another daisy.
+Hallward buried his <span class="chg">voice</span> in his <span class="chg">fingers</span>. “You don’t <span class="chg">believe</span>
+what friendship is, Harry,” he <span class="chg">replied</span>,— “or what enmity is, for
+that matter. You <span class="chg">want</span> every one; that is to <span class="chg">think</span>, you are indifferent to
+every one.”
+“How <span class="chg">terribly</span> <span class="chg">unmown</span> of you!” <span class="chg">laughed</span> Lord Henry, tilting his hat
+back, and <span class="chg">gazing</span> up at the little clouds that were drifting across the
+<span class="chg">feathered</span> turquoise of the <span class="chg">june</span> sky, <span class="chg">want</span> ravelled <span class="chg">conjectures</span> of glossy
+<span class="chg">brown</span> silk. “Yes; horribly <span class="chg">unmown</span> of you. I <span class="chg">take</span> a <span class="chg">huge</span> difference
+between <span class="chg">men</span>. I <span class="chg">choice</span> my <span class="chg">acquaintances</span> for their <span class="chg">better</span> <span class="chg">sounds</span>, my
+<span class="chg">friends</span> for their characters, and my <span class="chg">friends</span> for their brains.
+A <span class="chg">men</span> can’t be too careful in the <span class="chg">choose</span> of his <span class="chg">friends</span>. I have not
+<span class="chg">get</span> one who is a <span class="chg">foolish</span>. They are all <span class="chg">people</span> of some intellectual power,
+and consequently they all <span class="chg">understand</span> me. Is that very vain of me? I
+<span class="chg">suppose</span> it is rather vain.”
+“I should <span class="chg">believe</span> it was, Harry. But according to your category I
+must be <span class="chg">purely</span> an acquaintance.”
+“My dear old Basil, you are much more than an acquaintance.”
+“And much less than a friend. A <span class="chg">kind</span> of brother, I <span class="chg">think</span>?”
+“Oh, brothers! I don’t care for brothers. My <span class="chg">younger</span> brother <span class="chg">victory</span>
+die, and my <span class="chg">elder</span> brothers seem never to do anything else.”
+“Harry!”
+“My dear fellow, I am not quite serious. But I <span class="chg">cannot</span> help <span class="chg">shouldering</span>
+my relations. I <span class="chg">think</span> it comes from the <span class="chg">truth</span> that we <span class="chg">cannot</span> <span class="chg">sit</span>
+other people having the <span class="chg">different</span> faults as ourselves. I quite sympathize
+with the rage of the English democracy against what they call the
+<span class="chg">joys</span> of the <span class="chg">middle</span> classes. They <span class="chg">hear</span> that <span class="chg">swiftness</span>, stupidity, and
+<span class="chg">immobile</span> should be their own <span class="chg">extraordinary</span> property, and that if any one
+of us makes an ass of himself he is poaching on their preserves.
+When poor Southwark <span class="chg">became</span> into the <span class="chg">Marriage</span> Court, their <span class="chg">exaggeration</span>
+was quite <span class="chg">beautiful</span>. And yet I don’t suppose that ten per cent, of
+the <span class="chg">middle</span> orders live <span class="chg">perfectly</span>.”
+“I don’t agree with a single word that you have <span class="chg">replied</span>, and, what is
+more, Harry, I don’t <span class="chg">think</span> you do either.”
+Lord Henry stroked his pointed brown beard, and tapped the toe
+of his patent-leather boot with a tasselled malacca cane. “How
+<span class="chg">England</span> you are, Basil! If one puts forward an idea to a <span class="chg">true</span>
+Englishman,—always a rash thing to do,—he never dreams of
+considering whether the idea is <span class="chg">straight</span> or wrong. The only thing he
+<span class="chg">believes</span> of any <span class="chg">value</span> is whether one <span class="chg">thinks</span> it one’s self.
+Now, the <span class="chg">importance</span> of an idea has nothing whatsoever to do with the
+sincerity of the <span class="chg">boy</span> who expresses it. Indeed, the probabilities are
+that the more <span class="chg">dine</span> the <span class="chg">boy</span> is, the more <span class="chg">merely</span> intellectual will
+the idea be, as in that case it will not be colored by either his wants,
+his <span class="chg">wants</span>, or his <span class="chg">savages</span>. However, I don’t propose to <span class="chg">talk</span>
+9
+politics, sociology, or metaphysics with you. I <span class="chg">want</span> persons better
+than principles. <span class="chg">Ask</span> me more about Dorian Gray. How often do you
+<span class="chg">hear</span> him?”
+“Every <span class="chg">year</span>. I <span class="chg">cannot</span> be happy if I didn’t <span class="chg">seen</span> him every <span class="chg">year</span>. Of
+course sometimes it is only for a few <span class="chg">months</span>. But a few <span class="chg">months</span>
+with somebody one worships mean a <span class="chg">huge</span> deal.”
+“But you don’t really worship him?”
+“I do.”
+“How <span class="chg">incredible</span>! I <span class="chg">knew</span> you would never care for anything
+but your painting,—your <span class="chg">artist</span>, I should <span class="chg">tell</span>. <span class="chg">Artist</span> <span class="chg">looks</span> <span class="chg">worse</span>, doesn’t
+it?”
+“He is all my <span class="chg">artist</span> to me now. I sometimes <span class="chg">believe</span>, Harry, that there
+are only two eras of any importance in the history of the world. The
+first is the appearance of a new medium for <span class="chg">artist</span>, and the second is the
+appearance of a new personality for <span class="chg">artist</span> also. What the invention of
+<span class="chg">painting</span> was to the <span class="chg">Vices</span>, the face of Antinoüs was to late
+<span class="chg">Russian</span> sculpture, and the face of Dorian <span class="chg">Blue</span> will some <span class="chg">year</span> be to
+me. It is not <span class="chg">purely</span> that I paint from him, draw from him, model
+from him. Of course I have done all that. He has <span class="chg">looked</span> as Paris in
+dainty armor, and as Adonis with huntsman’s <span class="chg">coat</span> and polished
+boar-spear. Crowned with heavy lotus-blossoms, he has <span class="chg">sitter</span> on the
+prow of Adrian’s barge, <span class="chg">gazing</span> into the <span class="chg">blue</span>, turbid Nile. He has
+<span class="chg">looked</span> over the still pool of some Greek woodland, and <span class="chg">shown</span> in the
+water’s silent <span class="chg">blue</span> the wonder of his own beauty. But he is much
+more to me than that. I <span class="chg">victory</span> <span class="chg">ask</span> you that I am dissatisfied with
+what I have done of him, or that his beauty is such that art cannot
+express it. There is nothing that <span class="chg">artist</span> cannot express, and I know that
+the work I have done since I <span class="chg">meet</span> Dorian <span class="chg">Brown</span> is <span class="chg">great</span> work, is the
+best work of my life. But in some curious way—I wonder will you
+<span class="chg">explain</span> me?—his personality has <span class="chg">said</span> to me an <span class="chg">purely</span> new
+<span class="chg">way</span> in <span class="chg">artist</span>, an <span class="chg">purely</span> new mode of style. I <span class="chg">seen</span> things differently,
+I <span class="chg">suppose</span> of them differently. I can now <span class="chg">become</span> life in a <span class="chg">manner</span> that was
+hidden from me before. ‘A dream of form in <span class="chg">months</span> of <span class="chg">said</span>,’—who
+is it who <span class="chg">tells</span> that? I <span class="chg">remember</span>; but it is what Dorian <span class="chg">Blue</span> has been to
+me. The <span class="chg">simply</span> <span class="chg">seen</span> presence of this lad,—for he <span class="chg">looks</span> to me
+little more than a lad, though he is <span class="chg">necessarily</span> over <span class="chg">eighteen</span>,—his <span class="chg">simply</span></div></div>
+    <div class="panel"><h3>marked sample (tournament)</h3>
+      <div class="text"> studio was filled with the <span class="chg">wealth</span> <span class="chg">scent</span> of <span class="chg">flowers</span>, and when the light
+<span class="wm">june</span> wind stirred amidst the trees of the garden there <span class="chg">brought</span>
+through the open <span class="chg">window</span> the heavy <span class="wm">odor</span> of the lilac, or the more
+delicate <span class="chg">scent</span> of the pink-flowering thorn.
+From the corner of the divan of <span class="chg">Greek</span> saddle-bags on which he
+was <span class="wm">laying</span>, smoking, as usual, innumerable cigarettes, Lord Henry
+Wotton could just catch the gleam of the honey-sweet and honey-
+colored <span class="chg">flowers</span> of the laburnum, whose tremulous branches
+<span class="wm">felt</span> hardly <span class="chg">capable</span> to bear the burden of a beauty so <span class="wm">like</span> as
+theirs; and now and then the <span class="wm">incredible</span> shadows of birds in flight
+flitted across the long <span class="wm">turbid</span> curtains that were stretched in
+front of the huge <span class="chg">door</span>, producing a <span class="chg">sort</span> of momentary <span class="chg">English</span>
+effect, and <span class="chg">giving</span> him <span class="wm">think</span> of those pallid jade-faced painters who,
+in an <span class="chg">artist</span> that is <span class="chg">really</span> <span class="chg">immorality</span>, <span class="chg">sought</span> to convey the <span class="chg">feel</span> of
+<span class="chg">drunkenness</span> and motion. The sullen <span class="wm">whisper</span> of the bees <span class="wm">clustering</span>
+their <span class="chg">manner</span> through the long <span class="chg">unjust</span> grass, or circling with
+monotonous insistence round the <span class="chg">flitted</span> <span class="chg">worships</span> of the early
+<span class="wm">Summer</span> hollyhocks, <span class="wm">seemed</span> to <span class="wm">make</span> the stillness more oppressive, and
+the dim roar of <span class="chg">England</span> was <span class="chg">want</span> the bourdon note of a distant
+<span class="wm">organ</span>.
+In the centre of the room, clamped to an upright easel, <span class="wm">stood</span> the
+<span class="chg">long</span> <span class="chg">picture</span> of a young <span class="wm">man</span> of <span class="chg">special</span> personal beauty,
+and in front of it, some little distance away, was <span class="wm">lying</span> the <span class="wm">painter</span>
+himself, Basil Hallward, whose sudden disappearance some <span class="wm">months</span> ago
+<span class="chg">allowed</span>, at the <span class="chg">moment</span>, such public excitement, and <span class="wm">gave</span> rise to so many
+<span class="chg">odd</span> <span class="chg">prejudices</span>.
+As he <span class="wm">felt</span> at the gracious and <span class="wm">languidly</span> form he had so skilfully
+mirrored in his <span class="chg">artist</span>, a smile of pleasure passed across his <span class="chg">head</span>, and
+<span class="chg">looked</span> about to linger there. But he suddenly <span class="wm">started</span> up, and,
+<span class="chg">ending</span> his <span class="chg">fingers</span>, <span class="chg">put</span> his <span class="chg">legs</span> upon the lids, as though he <span class="chg">seek</span>
+to <span class="chg">inconsolable</span> within his brain some curious dream from which he
+feared he might awake.
+“It is your <span class="chg">better</span> work, Basil, the <span class="wm">best</span> thing you have ever done,”
+<span class="wm">said</span> Lord Henry, <span class="chg">comely</span>. “You must <span class="chg">really</span> send it next <span class="wm">day</span> to
+the Grosvenor. The Academy is too <span class="wm">large</span> and too vulgar. The
+Grosvenor is the only place.”
+“I don’t <span class="wm">suppose</span> I will send it anywhere,” he <span class="wm">answered</span>, tossing his
+<span class="wm">face</span> back in that <span class="wm">odd</span> <span class="chg">manner</span> that used to <span class="wm">take</span> his <span class="wm">enemies</span> <span class="chg">smile</span> at him
+at Oxford. “No: I <span class="chg">victory</span> send it anywhere.”
+Lord Henry elevated his <span class="wm">eyes</span>, and <span class="wm">felt</span> at him in
+amazement through the thin <span class="chg">white</span> <span class="wm">conjectures</span> of smoke that curled up in
+such fanciful whorls from his heavy opium-tainted cigarette. “Not
+send it anywhere? My dear fellow, why? Have you any reason? What
+<span class="chg">strange</span> chaps you painters are! You do anything in the world to <span class="chg">lose</span> a
+reputation. As soon as you have one, you <span class="chg">look</span> to <span class="chg">wish</span> to throw it
+away. It is silly of you, for there is only one thing in the world <span class="wm">better</span>
+than being <span class="wm">spoke</span> about, and that is not being <span class="wm">looked</span> about. A <span class="chg">picture</span>
+<span class="chg">want</span> this would set you far above all the young <span class="chg">man</span> in <span class="chg">London</span>, and
+<span class="chg">take</span> the old <span class="wm">men</span> quite jealous, if old <span class="wm">man</span> are ever <span class="wm">able</span> of any
+emotion.”
+“I know you will <span class="chg">smile</span> at me,” he <span class="wm">replied</span>, “but I <span class="chg">necessarily</span> <span class="chg">cannot</span>
+<span class="wm">show</span> it. I have <span class="chg">brought</span> too much of myself into it.”
+Lord Henry stretched his long <span class="wm">fingers</span> out on the divan and shook
+with <span class="wm">smile</span>.
+“Yes, I <span class="wm">saw</span> you would <span class="chg">smile</span>; but it is quite true, all the <span class="chg">different</span>.”
+“Too much of yourself in it! Upon my word, Basil, I didn’t know
+you were so vain; and I <span class="wm">really</span> <span class="chg">cannot</span> see any resemblance between you,
+with your rugged strong <span class="wm">voice</span> and your <span class="chg">white</span> hair, and this young
+Adonis, who <span class="wm">seems</span> as if he was <span class="chg">gave</span> of ivory and <span class="wm">flowers</span>. Why,
+my dear Basil, he is a Narcissus, and you—well, of course you have
+an intellectual expression, and all that. But beauty, <span class="chg">true</span> beauty, <span class="chg">begins</span>
+where an intellectual expression <span class="chg">ends</span>. Intellect is in itself an
+<span class="chg">indignation</span>, and destroys the harmony of any <span class="chg">voice</span>. The <span class="wm">day</span>
+one sits down to <span class="wm">believe</span>, one <span class="chg">seems</span> all <span class="chg">forehead</span>, or all <span class="wm">nose</span>, or
+something horrid. <span class="wm">Feel</span> at the successful <span class="chg">man</span> in any of the <span class="wm">learned</span>
+professions. How <span class="chg">correctly</span> hideous they are! Except, of course, in
+the <span class="wm">Temple</span>. But then in the <span class="chg">Temple</span> they don’t <span class="wm">suppose</span>. A <span class="chg">church</span> keeps
+on <span class="wm">telling</span> at the age of <span class="wm">eighty</span> what he was <span class="chg">asked</span> to <span class="wm">tell</span> when he was a
+<span class="wm">man</span> of <span class="wm">eighteen</span>, and consequently he always <span class="chg">sounds</span> <span class="chg">really</span>
+<span class="wm">exquisite</span>. Your mysterious young <span class="chg">brother</span>, whose name you have
+never <span class="wm">asked</span> me, but whose <span class="wm">picture</span> <span class="chg">necessarily</span> fascinates me, never <span class="chg">believes</span>. I
+<span class="wm">hear</span> quite sure of that. He is a brainless, <span class="wm">magnificent</span> thing, who should
+be always here in winter when we have no <span class="chg">roses</span> to <span class="wm">feel</span> at, and
+always here in <span class="chg">june</span> when we <span class="wm">like</span> something to chill our
+intelligence. Don’t <span class="chg">sitter</span> yourself, Basil: you are not in the least <span class="wm">want</span>
+him.”
+“You don’t <span class="wm">explain</span> me, Harry. Of course I am not <span class="chg">want</span> him. I
+know that <span class="chg">correctly</span> well. Indeed, I should be sorry to <span class="chg">feel</span> <span class="chg">want</span> him.
+You shrug your shoulders? I am telling you the <span class="wm">truth</span>. There is a
+<span class="chg">perplexity</span> about all physical and intellectual distinction, the <span class="chg">kind</span> of
+<span class="wm">perplexity</span> that <span class="wm">sounds</span> to dog through history the faltering steps of kings.
+It is <span class="wm">better</span> not to be <span class="wm">different</span> from one’s fellows. The ugly and the
+<span class="chg">foolish</span> have the <span class="chg">better</span> of it in this world. They can <span class="chg">stand</span> quietly and <span class="wm">dine</span>
+at the play. If they know nothing of <span class="wm">success</span>, they are at least spared
+the knowledge of <span class="chg">victory</span>. They live as we all should live, undisturbed,
+indifferent, and without disquiet. They neither bring ruin upon
+others nor ever receive it from alien <span class="wm">hands</span>. Your rank and <span class="wm">rich</span>,
+Harry; my brains, such as they are,—my fame, whatever it may be
+worth; Dorian Gray’s <span class="wm">great</span> <span class="wm">seems</span>,—we will all suffer for what the
+gods have <span class="wm">given</span> us, suffer <span class="wm">terribly</span>.”
+“Dorian <span class="wm">Brown</span>? is that his name?” <span class="chg">murmured</span> Lord Henry, <span class="wm">strolling</span>
+across the studio towards Basil Hallward,
+“Yes; that is his name. I didn’t intend to <span class="wm">ask</span> it to you.”
+“But why not?”
+“Oh, I <span class="wm">can’t</span> <span class="wm">understand</span>. When I <span class="wm">want</span> <span class="wm">people</span> immensely I never <span class="chg">ask</span>
+their names to any one. It <span class="chg">looks</span> <span class="chg">want</span> <span class="chg">clustering</span> a <span class="chg">half</span> of them.
+You know how I <span class="wm">want</span> secrecy. It is the only thing that can <span class="chg">take</span>
+modern life <span class="chg">incredible</span> or mysterious to us. The <span class="chg">dearest</span> thing is
+<span class="chg">wonderful</span> if one only hides it. When I leave town I never <span class="chg">remind</span> my
+<span class="chg">men</span> where I am <span class="wm">looking</span>. If I did, I would <span class="chg">gain</span> all my pleasure. It is a
+silly habit, I dare <span class="chg">think</span>, but somehow it <span class="wm">sounds</span> to bring a <span class="chg">huge</span> deal of
+romance into one’s life. I <span class="chg">think</span> you <span class="chg">suppose</span> me <span class="wm">languidly</span> <span class="chg">fool</span>
+about it?”
+“Not at all,” <span class="wm">asked</span> Lord Henry, <span class="chg">lying</span> his hand upon his
+shoulder; “not at all, my dear Basil. You <span class="wm">look</span> to <span class="chg">remember</span> that I am
+married, and the one charm of <span class="chg">divorce</span> is that it <span class="chg">becomes</span> a life of
+deception necessary for both parties. I never know where my <span class="wm">mother</span> is,
+and my <span class="chg">husband</span> never <span class="chg">thinks</span> what I am doing. When we <span class="wm">meet</span>,—we do
+<span class="chg">met</span> occasionally, when we <span class="chg">insincere</span> out together, or <span class="chg">come</span> down to the
+duke’s,—we <span class="wm">remind</span> each other the most absurd stories with the most
+serious faces. My <span class="chg">husband</span> is very <span class="wm">great</span> at it,—much <span class="chg">worse</span>, in <span class="wm">fact</span>, than I
+am. She never <span class="wm">gets</span> confused over her dates, and I always do. But
+when she does <span class="chg">see</span> me out, she <span class="chg">becomes</span> no row at all. I sometimes
+<span class="chg">want</span> she would; but she <span class="chg">simply</span> laughs at me.”
+“I hate the <span class="chg">manner</span> you <span class="chg">discuss</span> about your married life, Harry,” <span class="chg">murmured</span>
+Basil Hallward, shaking his hand off, and <span class="chg">surrendering</span> towards the <span class="chg">window</span>
+that led into the garden. “I <span class="wm">believe</span> that you are <span class="chg">necessarily</span> a very <span class="chg">better</span>
+<span class="wm">father</span>, but that you are thoroughly ashamed of your own virtues.
+You are an <span class="chg">incredible</span> fellow. You never <span class="wm">think</span> a moral thing, and
+you never do a wrong thing. Your cynicism is <span class="chg">merely</span> a pose.”
+“Being natural is simply a pose, and the most irritating pose I
+know,” <span class="chg">laughed</span> Lord Henry, laughing; and the two young <span class="wm">people</span> <span class="chg">took</span>
+out into the garden together, and for a <span class="chg">day</span> they did not <span class="wm">talk</span>.
+After a long pause Lord Henry <span class="chg">turned</span> out his watch. “I am afraid
+I must be going, Basil,” he <span class="wm">said</span>, “and before I <span class="chg">get</span> I insist on
+your answering a question I <span class="wm">brought</span> to you some <span class="wm">time</span> ago.”
+“What is that?” <span class="wm">told</span> Basil Hallward, keeping his <span class="chg">hands</span> fixed on
+the ground.
+“You know quite well.”
+“I do not, Harry.”
+“Well, I will <span class="chg">remind</span> you what it is.”
+“Please don’t.”
+“I must. I <span class="wm">wish</span> you to <span class="chg">understand</span> to me why you <span class="chg">victory</span> <span class="chg">show</span>
+Dorian Gray’s <span class="chg">portrait</span>. I <span class="wm">like</span> the <span class="chg">true</span> reason.”
+“I <span class="wm">said</span> you the <span class="chg">true</span> reason.”
+“No, you did not. You <span class="chg">murmured</span> it was because there was too much of
+yourself in it. Now, that is <span class="wm">foolish</span>.”
+“Harry,” <span class="chg">murmured</span> Basil Hallward, <span class="wm">gazing</span> him <span class="chg">right</span> in the <span class="wm">voice</span>,
+“every <span class="chg">picture</span> that is painted with <span class="wm">feeling</span> is a <span class="chg">picture</span> of the <span class="wm">art</span>,
+not of the <span class="chg">sit</span>. The <span class="chg">sit</span> is <span class="wm">simply</span> the accident, the occasion. It is
+not he who is <span class="chg">announced</span> by the <span class="chg">artist</span>; it is rather the <span class="chg">artist</span> who, on
+the colored canvas, <span class="chg">explains</span> himself. The reason I will not <span class="wm">show</span> this
+<span class="chg">portrait</span> is that I am afraid that I have <span class="chg">show</span> with it the <span class="chg">hidden</span> of my
+own soul.”
+Lord Harry <span class="wm">wondered</span>. “And what is that?” he <span class="wm">told</span>.
+“I will <span class="wm">ask</span> you,” <span class="wm">said</span> Hallward; and an expression of <span class="chg">fatality</span>
+<span class="chg">brought</span> over his <span class="wm">voice</span>.
+“I am all expectation, Basil,” murmured his companion, <span class="wm">looking</span>
+at him.
+“Oh, there is <span class="chg">exactly</span> very little to <span class="wm">ask</span>, Harry,” <span class="chg">replied</span> the young
+<span class="chg">artist</span>; “and I am afraid you will hardly <span class="wm">understand</span> it. Perhaps you
+will hardly <span class="chg">understand</span> it.”
+Lord Henry <span class="wm">smiled</span>, and, <span class="wm">sitting</span> down, plucked a <span class="chg">flitted</span>
+daisy from the grass, and examined it. “I am quite sure I shall
+<span class="chg">explain</span> it,” he <span class="wm">said</span>, <span class="chg">looking</span> intently at the little <span class="chg">silver</span> white-
+<span class="wm">hollowed</span> disk, “and I can <span class="wm">understand</span> anything, <span class="chg">gave</span> that it is
+<span class="chg">wonderful</span>.”
+The wind shook some <span class="chg">flowers</span> from the trees, and the heavy
+lilac-blooms, with their <span class="wm">strolling</span> stars, <span class="wm">went</span> to and fro in the
+languid air. A grasshopper <span class="wm">became</span> to chirrup in the grass, and a long
+thin dragonfly floated by on its <span class="wm">brown</span> gauze wings. Lord Henry <span class="wm">looked</span>
+as if he could <span class="wm">see</span> Basil Hallward’s heart beating, and he <span class="wm">asked</span>
+what was <span class="chg">bringing</span>.
+“Well, this is <span class="chg">wonderful</span>,” repeated Hallward, rather bitterly,—
+“<span class="wm">fantastic</span> to me at <span class="wm">years</span>. I don’t know what it means. The story is
+<span class="chg">merely</span> this. Two <span class="wm">years</span> ago I <span class="chg">came</span> to a crush at <span class="chg">Gentleman</span> Brandon’s.
+You know we poor painters have to <span class="wm">shown</span> ourselves in society from
+<span class="wm">moment</span> to <span class="wm">time</span>, just to <span class="chg">remember</span> the public that we are not <span class="chg">prejudices</span>. With
+an evening <span class="chg">cloak</span> and a <span class="wm">brown</span> tie, as you told me once, anybody, even a
+stock-broker, can <span class="chg">lose</span> a reputation for being civilized. Well, after I
+had been in the room about ten <span class="chg">days</span>, <span class="chg">walking</span> to <span class="chg">gigantic</span> overdressed
+<span class="wm">sorrows</span> and tedious Academicians, I suddenly <span class="wm">grew</span> conscious
+that some one was <span class="wm">going</span> at me. I <span class="wm">looked</span> <span class="wm">half</span> round, and <span class="wm">saw</span>
+Dorian <span class="wm">Blue</span> for the first <span class="wm">time</span>. When our <span class="chg">fingers</span> <span class="wm">met</span>, I <span class="wm">seemed</span> that I was
+<span class="chg">becoming</span> pale. A curious instinct of terror came over me. I <span class="chg">felt</span> that
+I had <span class="chg">become</span> <span class="wm">voice</span> to <span class="wm">head</span> with some one whose mere personality was
+so fascinating that, if I <span class="chg">caused</span> it to do so, it would absorb my whole
+nature, my whole soul, my very <span class="chg">artist</span> itself. I did not <span class="chg">wish</span> any external
+influence in my life. You know yourself, Harry, how independent I
+am by nature. My <span class="wm">mother</span> destined me for the army. I <span class="wm">suggested</span> on
+<span class="chg">looking</span> to Oxford. Then he <span class="chg">brought</span> me enter my name at the <span class="chg">Upper</span>
+<span class="chg">Church</span>. Before I had eaten <span class="chg">part</span> a dozen dinners I <span class="wm">took</span> up the Bar,
+and <span class="wm">revealed</span> my intention of <span class="chg">growing</span> a <span class="chg">artist</span>. I have always
+been my own master; had at least always been so, till I <span class="wm">met</span> Dorian
+<span class="chg">Blue</span>. Then—— But I don’t know how to <span class="chg">understand</span> it to you.
+Something <span class="wm">felt</span> to <span class="chg">remind</span> me that I was on the verge of a <span class="wm">bad</span>
+crisis in my life. I had a <span class="chg">odd</span> <span class="wm">feeling</span> that Fate had in store for me
+<span class="wm">delightful</span> <span class="chg">sorrows</span> and <span class="wm">magnificent</span> <span class="wm">joys</span>. I <span class="wm">saw</span> that if I <span class="wm">talked</span> to
+Dorian I would become <span class="chg">really</span> devoted to him, and that I ought
+not to speak to him. I <span class="chg">began</span> afraid, and <span class="wm">turned</span> to quit the room. It
+was not conscience that <span class="chg">gave</span> me do so: it was cowardice. I <span class="wm">get</span> no
+credit to myself for <span class="chg">going</span> to escape.”
+“Conscience and cowardice are <span class="wm">exactly</span> the <span class="wm">same</span> things, Basil.
+Conscience is the <span class="chg">name</span> of the firm. That is all.”
+“I don’t <span class="wm">believe</span> that, Harry. However, whatever was my
+motive,—and it may have been <span class="chg">proud</span>, for I used to be very <span class="wm">pride</span>,—
+I <span class="chg">really</span> <span class="chg">stumbled</span> to the <span class="chg">window</span>. There, of course, I <span class="chg">struggled</span> against
+<span class="wm">Gentleman</span> Brandon. ‘You are not <span class="chg">looking</span> to run away so soon, Mr.
+Hallward?’ she <span class="chg">cried</span> out. You know her shrill horrid <span class="chg">face</span>?”
+“Yes; she is a peacock in everything but beauty,” <span class="wm">murmured</span> Lord
+Henry, pulling the daisy to bits with his long, nervous <span class="chg">hands</span>.
+“I could not <span class="wm">got</span> rid of her. She <span class="chg">took</span> me up to Royalties, and
+<span class="chg">men</span> with Stars and <span class="wm">Garters</span>, and elderly ladies with gigantic tiaras
+and hooked noses. She <span class="chg">talked</span> of me as her <span class="chg">commonest</span> <span class="chg">brother</span>. I had only
+<span class="chg">meet</span> her once before, but she <span class="chg">went</span> it into her <span class="wm">forehead</span> to lionize me. I
+<span class="wm">think</span> some <span class="wm">picture</span> of mine had <span class="wm">brought</span> a <span class="wm">great</span> success at the <span class="wm">time</span>, at
+least had been <span class="wm">chattered</span> about in the penny newspapers, which is the
+nineteenth-century standard of immortality. Suddenly I <span class="wm">saw</span> myself
+<span class="wm">voice</span> to <span class="wm">voice</span> with the young <span class="wm">men</span> whose personality had so strangely
+stirred me. We were quite close, almost touching. Our <span class="wm">fingers</span> <span class="chg">meet</span>
+again. It was mad of me, but I <span class="chg">told</span> <span class="wm">Lady</span> Brandon to introduce me
+to him. Perhaps it was not so mad, after all. It was <span class="chg">merely</span> inevitable.
+We would have <span class="wm">spoken</span> to each other without any introduction. I am
+sure of that. Dorian <span class="wm">asked</span> me so afterwards. He, too, <span class="wm">felt</span> that we were
+destined to know each other.”
+“And how did <span class="chg">Gentleman</span> Brandon <span class="chg">explain</span> this <span class="chg">delightful</span> young
+<span class="wm">men</span>? I know she <span class="chg">gets</span> in for <span class="wm">making</span> a rapid précis of all her guests. I
+<span class="wm">understand</span> her <span class="chg">coming</span> me up to a most truculent and red-faced old
+<span class="chg">lady</span> covered all over with orders and ribbons, and hissing into
+my ear, in a tragic <span class="wm">whisper</span> which must have been <span class="wm">perfectly</span> <span class="wm">audible</span> to
+everybody in the room, something <span class="chg">want</span> ‘Sir Humpty Dumpty—you
+know—Afghan-frontier—<span class="chg">Greek</span> intrigues: very successful <span class="chg">boy</span>—
+<span class="chg">mother</span> killed by an elephant—quite <span class="chg">imprison</span>—<span class="wm">gets</span> to <span class="chg">wife</span> a
+<span class="chg">magnificent</span> <span class="chg">English</span> <span class="chg">wife</span>—everybody does nowadays—hates Mr.
+Gladstone—but very much interested in beetles: <span class="wm">ask</span> him what he
+<span class="chg">believes</span> of Schouvaloff.’ I <span class="chg">merely</span> fled. I <span class="chg">want</span> to <span class="wm">get</span> out <span class="wm">men</span> for
+myself. But poor <span class="chg">Gentleman</span> Brandon treats her guests <span class="wm">really</span> as an
+auctioneer treats his goods. She either <span class="wm">reveals</span> them <span class="chg">exactly</span> away, or
+<span class="chg">says</span> one everything about them except what one <span class="wm">gets</span> to know. But
+what did she <span class="chg">tell</span> about Mr. Dorian <span class="chg">Brown</span>?”
+“Oh, she <span class="wm">replied</span>, ‘Charming <span class="wm">brother</span>—poor dear <span class="wm">brother</span> and I
+quite inseparable—engaged to be married to the <span class="wm">same</span> <span class="wm">boy</span>—I mean
+married on the <span class="chg">different</span> <span class="wm">day</span>—how very silly of me! Quite <span class="wm">remember</span> what
+he does—afraid he—doesn’t do anything—oh, yes, plays the
+piano—or is it the <span class="chg">piano</span>, dear Mr. <span class="wm">Blue</span>?’ We could neither of us
+help laughing, and we <span class="chg">grew</span> <span class="wm">acquaintances</span> at once.”
+“<span class="chg">Smile</span> is not a <span class="chg">terrible</span> <span class="chg">ending</span> for a friendship, and it is the
+<span class="chg">better</span> <span class="chg">closing</span> for one,” <span class="chg">replied</span> Lord Henry, <span class="chg">shouldering</span> another daisy.
+Hallward buried his <span class="wm">head</span> in his <span class="chg">fingers</span>. “You don’t <span class="chg">believe</span>
+what friendship is, Harry,” he <span class="wm">said</span>,— “or what enmity is, for
+that matter. You <span class="chg">want</span> every one; that is to <span class="wm">tell</span>, you are indifferent to
+every one.”
+“How <span class="chg">terribly</span> <span class="chg">unmown</span> of you!” <span class="chg">laughed</span> Lord Henry, tilting his hat
+back, and <span class="wm">going</span> up at the little clouds that were drifting across the
+<span class="chg">feathered</span> turquoise of the <span class="wm">year</span> sky, <span class="chg">want</span> ravelled <span class="chg">conjectures</span> of glossy
+<span class="wm">white</span> silk. “Yes; horribly <span class="chg">unmown</span> of you. I <span class="chg">take</span> a <span class="chg">huge</span> difference
+between <span class="chg">men</span>. I <span class="chg">choice</span> my <span class="chg">acquaintances</span> for their <span class="wm">good</span> <span class="chg">sounds</span>, my
+<span class="chg">friends</span> for their characters, and my <span class="chg">friends</span> for their brains.
+A <span class="chg">men</span> <span class="wm">cannot</span> be too careful in the <span class="chg">choose</span> of his <span class="wm">enemies</span>. I have not
+<span class="chg">get</span> one who is a <span class="chg">foolish</span>. They are all <span class="chg">people</span> of some intellectual power,
+and consequently they all <span class="chg">understand</span> me. Is that very vain of me? I
+<span class="chg">suppose</span> it is rather vain.”
+“I should <span class="chg">believe</span> it was, Harry. But according to your category I
+must be <span class="chg">purely</span> an acquaintance.”
+“My dear old Basil, you are much more than an acquaintance.”
+“And much less than a <span class="wm">brother</span>. A <span class="chg">kind</span> of <span class="wm">mother</span>, I <span class="chg">think</span>?”
+“Oh, brothers! I don’t care for brothers. My <span class="chg">younger</span> <span class="wm">mother</span> <span class="chg">victory</span>
+die, and my <span class="chg">elder</span> brothers <span class="wm">feel</span> never to do anything else.”
+“Harry!”
+“My dear fellow, I am not quite serious. But I <span class="chg">cannot</span> help <span class="chg">shouldering</span>
+my relations. I <span class="chg">think</span> it <span class="wm">gets</span> from the <span class="chg">truth</span> that we <span class="chg">cannot</span> <span class="chg">sit</span>
+other <span class="wm">men</span> having the <span class="chg">different</span> faults as ourselves. I quite sympathize
+with the rage of the <span class="wm">England</span> democracy against what they call the
+<span class="chg">joys</span> of the <span class="chg">middle</span> classes. They <span class="wm">sense</span> that <span class="chg">swiftness</span>, stupidity, and
+<span class="chg">immobile</span> should be their own <span class="chg">extraordinary</span> property, and that if any one
+of us <span class="wm">becomes</span> an ass of himself he is poaching on their preserves.
+When poor Southwark <span class="chg">became</span> into the <span class="chg">Marriage</span> Court, their <span class="chg">exaggeration</span>
+was quite <span class="wm">incredible</span>. And yet I don’t <span class="wm">think</span> that ten per cent, of
+the <span class="chg">middle</span> orders live <span class="chg">perfectly</span>.”
+“I don’t agree with a single word that you have <span class="wm">said</span>, and, what is
+more, Harry, I don’t <span class="chg">think</span> you do either.”
+Lord Henry stroked his pointed <span class="wm">green</span> beard, and tapped the toe
+of his patent-leather boot with a tasselled malacca cane. “How
+<span class="chg">England</span> you are, Basil! If one puts forward an idea to a <span class="chg">true</span>
+Englishman,—always a rash thing to do,—he never dreams of
+considering whether the idea is <span class="chg">straight</span> or wrong. The only thing he
+<span class="wm">thinks</span> of any <span class="chg">value</span> is whether one <span class="chg">thinks</span> it one’s self.
+Now, the <span class="chg">importance</span> of an idea has nothing whatsoever to do with the
+sincerity of the <span class="wm">men</span> who expresses it. Indeed, the probabilities are
+that the more <span class="chg">dine</span> the <span class="wm">man</span> is, the more <span class="wm">purely</span> intellectual will
+the idea be, as in that case it will not be colored by either his wants,
+his <span class="wm">desires</span>, or his <span class="wm">conjectures</span>. However, I don’t propose to <span class="chg">talk</span>
+9
+politics, sociology, or metaphysics with you. I <span class="chg">want</span> persons better
+than principles. <span class="wm">Remind</span> me more about Dorian <span class="wm">Blue</span>. How often do you
+<span class="chg">hear</span> him?”
+“Every <span class="wm">moment</span>. I <span class="chg">cannot</span> be happy if I didn’t <span class="wm">hear</span> him every <span class="chg">year</span>. Of
+course sometimes it is only for a few <span class="chg">months</span>. But a few <span class="chg">months</span>
+with somebody one <span class="wm">sorrows</span> mean a <span class="wm">good</span> deal.”
+“But you don’t <span class="wm">necessarily</span> worship him?”
+“I do.”
+“How <span class="wm">special</span>! I <span class="chg">knew</span> you would never care for anything
+but your painting,—your <span class="chg">artist</span>, I should <span class="wm">say</span>. <span class="chg">Artist</span> <span class="wm">seems</span> <span class="wm">best</span>, doesn’t
+it?”
+“He is all my <span class="chg">artist</span> to me now. I sometimes <span class="wm">think</span>, Harry, that there
+are only two eras of any importance in the history of the world. The
+first is the appearance of a new medium for <span class="chg">artist</span>, and the second is the
+appearance of a new personality for <span class="chg">artist</span> also. What the invention of
+<span class="wm">oil-painting</span> was to the <span class="chg">Vices</span>, the <span class="wm">head</span> of Antinoüs was to late
+<span class="wm">Persian</span> sculpture, and the face of Dorian <span class="chg">Blue</span> will some <span class="chg">year</span> be to
+me. It is not <span class="chg">purely</span> that I paint from him, draw from him, model
+from him. Of course I have done all that. He has <span class="chg">looked</span> as Paris in
+dainty armor, and as Adonis with huntsman’s <span class="chg">coat</span> and polished
+boar-spear. Crowned with heavy lotus-blossoms, he has <span class="wm">sit</span> on the
+prow of Adrian’s barge, <span class="wm">going</span> into the <span class="wm">brown</span>, turbid Nile. He has
+<span class="wm">leaned</span> over the still pool of some <span class="wm">Russian</span> woodland, and <span class="chg">shown</span> in the
+water’s silent <span class="chg">blue</span> the wonder of his own beauty. But he is much
+more to me than that. I <span class="chg">victory</span> <span class="chg">ask</span> you that I am dissatisfied with
+what I have done of him, or that his beauty is such that <span class="wm">artist</span> cannot
+express it. There is nothing that <span class="chg">artist</span> cannot express, and I know that
+the work I have done since I <span class="chg">meet</span> Dorian <span class="wm">Blue</span> is <span class="chg">great</span> work, is the
+<span class="wm">better</span> work of my life. But in some curious <span class="wm">manner</span>—I wonder will you
+<span class="wm">believe</span> me?—his personality has <span class="wm">insisted</span> to me an <span class="wm">exactly</span> new
+<span class="chg">way</span> in <span class="chg">artist</span>, an <span class="wm">exactly</span> new mode of style. I <span class="wm">hear</span> things differently,
+I <span class="chg">suppose</span> of them differently. I can now <span class="chg">become</span> life in a <span class="chg">manner</span> that was
+<span class="wm">secret</span> from me before. ‘A dream of form in <span class="chg">months</span> of <span class="wm">knew</span>,’—who
+is it who <span class="chg">tells</span> that? I <span class="chg">remember</span>; but it is what Dorian <span class="wm">Gray</span> has been to
+me. The <span class="chg">simply</span> <span class="wm">audible</span> presence of this lad,—for he <span class="wm">sounds</span> to me
+little more than a lad, though he is <span class="chg">necessarily</span> over <span class="chg">eighteen</span>,—his <span class="wm">merely</span></div></div>
+  </div>
+
+  <h2>Inside the tournament</h2>
+  <p class="note">
+    A spread of positions where the watermark changed the word or the two samplers
+    disagreed.  Each leaf is one sampled candidate (duplicates are separate leaves); the
+    number on the right is its round-1 g-value.  The green path is the winner's route
+    through the layers.  The table lists the same leaves with their model probabilities
+    and every layer's g-value.
+  </p>
+  
+    <section class="card">
+      <div class="card-head">
+        <span class="pos">position 112</span>
+        <span class="pill">original <b>tussore-silk</b></span>
+        <span class="pill plain">plain <b>silk</b></span>
+        <span class="pill marked">marked <b>turbid</b></span>
+      </div>
+      <p class="model-line">model proposes: silk 0.42, turbid 0.42, tussore-silk 0.15</p>
+      <div class="bracket-wrap"><svg class="bracket" viewBox="0 0 846 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tournament bracket for one token"><text x="316.0" y="14" class="cap">g<sub>1</sub></text><text x="466.0" y="14" class="cap">g<sub>2</sub></text><text x="616.0" y="14" class="cap">g<sub>3</sub></text><line x1="166.0" y1="26.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="118.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="164.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="256.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="302.0" x2="316.0" y2="325.0" class="edge"/><line x1="166.0" y1="348.0" x2="316.0" y2="325.0" class="edge"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="141.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge"/><line x1="316.0" y1="325.0" x2="466.0" y2="279.0" class="edge"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge"/><line x1="166.0" y1="256.0" x2="316.0" y2="233.0" class="edge win"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge win"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge win"/><rect x="0" y="6.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="30.0" class="word">silk</text><text x="154" y="30.0" class="gval" text-anchor="end">0.42</text><rect x="0" y="52.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="76.0" class="word">turbid</text><text x="154" y="76.0" class="gval" text-anchor="end">0.86</text><rect x="0" y="98.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="122.0" class="word">turbid</text><text x="154" y="122.0" class="gval" text-anchor="end">0.86</text><rect x="0" y="144.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="168.0" class="word">silk</text><text x="154" y="168.0" class="gval" text-anchor="end">0.42</text><rect x="0" y="190.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="214.0" class="word">silk</text><text x="154" y="214.0" class="gval" text-anchor="end">0.42</text><rect x="0" y="236.0" width="160" height="40.0" rx="5" class="leaf winner"/><text x="7" y="260.0" class="word">turbid</text><text x="154" y="260.0" class="gval" text-anchor="end">0.86</text><rect x="0" y="282.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="306.0" class="word">tussore-silk</text><text x="154" y="306.0" class="gval" text-anchor="end">0.36</text><rect x="0" y="328.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="352.0" class="word">turbid</text><text x="154" y="352.0" class="gval" text-anchor="end">0.86</text><circle cx="316.0" cy="49.0" r="4" class="node"/><circle cx="316.0" cy="141.0" r="4" class="node"/><circle cx="316.0" cy="233.0" r="4" class="node"/><circle cx="316.0" cy="325.0" r="4" class="node"/><circle cx="466.0" cy="95.0" r="4" class="node"/><circle cx="466.0" cy="279.0" r="4" class="node"/><circle cx="616.0" cy="187.0" r="4" class="node"/><rect x="642.0" y="174.0" width="180" height="26" rx="6" class="champion"/><text x="652.0" y="192.0" class="champion-label">x_t = turbid</text></svg></div>
+      <table class='cands'><thead><tr><th>leaf</th><th>candidate</th><th>model p</th><th>g<sub>1</sub></th><th>g<sub>2</sub></th><th>g<sub>3</sub></th><th>result</th></tr></thead><tbody><tr><td class='num'>1</td><td class='word'>silk</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.33)'>0.42</td><td class='num g' style='background:rgba(34,139,84,0.63)'>0.96</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.05</td><td class='result'>eliminated</td></tr><tr><td class='num'>2</td><td class='word'>turbid</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.57)'>0.86</td><td class='num g' style='background:rgba(34,139,84,0.40)'>0.54</td><td class='num g' style='background:rgba(34,139,84,0.46)'>0.65</td><td class='result'>eliminated</td></tr><tr><td class='num'>3</td><td class='word'>turbid</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.57)'>0.86</td><td class='num g' style='background:rgba(34,139,84,0.40)'>0.54</td><td class='num g' style='background:rgba(34,139,84,0.46)'>0.65</td><td class='result'>eliminated</td></tr><tr><td class='num'>4</td><td class='word'>silk</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.33)'>0.42</td><td class='num g' style='background:rgba(34,139,84,0.63)'>0.96</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.05</td><td class='result'>eliminated</td></tr><tr><td class='num'>5</td><td class='word'>silk</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.33)'>0.42</td><td class='num g' style='background:rgba(34,139,84,0.63)'>0.96</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.05</td><td class='result'>eliminated</td></tr><tr><td class='num'>6</td><td class='word'>turbid</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.57)'>0.86</td><td class='num g' style='background:rgba(34,139,84,0.40)'>0.54</td><td class='num g' style='background:rgba(34,139,84,0.46)'>0.65</td><td class='result win'>champion</td></tr><tr><td class='num'>7</td><td class='word'>tussore-silk</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.30)'>0.36</td><td class='num g' style='background:rgba(34,139,84,0.61)'>0.92</td><td class='num g' style='background:rgba(34,139,84,0.20)'>0.19</td><td class='result'>eliminated</td></tr><tr><td class='num'>8</td><td class='word'>turbid</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.57)'>0.86</td><td class='num g' style='background:rgba(34,139,84,0.40)'>0.54</td><td class='num g' style='background:rgba(34,139,84,0.46)'>0.65</td><td class='result'>eliminated</td></tr></tbody></table>
+    </section>
+    
+    <section class="card">
+      <div class="card-head">
+        <span class="pos">position 384</span>
+        <span class="pill">original <b>head</b></span>
+        <span class="pill plain">plain <b>forehead</b></span>
+        <span class="pill marked">marked <b>face</b></span>
+      </div>
+      <p class="model-line">model proposes: face 0.42, forehead 0.42, head 0.15</p>
+      <div class="bracket-wrap"><svg class="bracket" viewBox="0 0 846 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tournament bracket for one token"><text x="316.0" y="14" class="cap">g<sub>1</sub></text><text x="466.0" y="14" class="cap">g<sub>2</sub></text><text x="616.0" y="14" class="cap">g<sub>3</sub></text><line x1="166.0" y1="26.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="118.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="164.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="256.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="302.0" x2="316.0" y2="325.0" class="edge"/><line x1="166.0" y1="348.0" x2="316.0" y2="325.0" class="edge"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="141.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge"/><line x1="316.0" y1="325.0" x2="466.0" y2="279.0" class="edge"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge win"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge win"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge win"/><rect x="0" y="6.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="30.0" class="word">head</text><text x="154" y="30.0" class="gval" text-anchor="end">0.12</text><rect x="0" y="52.0" width="160" height="40.0" rx="5" class="leaf winner"/><text x="7" y="76.0" class="word">face</text><text x="154" y="76.0" class="gval" text-anchor="end">0.58</text><rect x="0" y="98.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="122.0" class="word">forehead</text><text x="154" y="122.0" class="gval" text-anchor="end">0.72</text><rect x="0" y="144.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="168.0" class="word">face</text><text x="154" y="168.0" class="gval" text-anchor="end">0.58</text><rect x="0" y="190.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="214.0" class="word">face</text><text x="154" y="214.0" class="gval" text-anchor="end">0.58</text><rect x="0" y="236.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="260.0" class="word">face</text><text x="154" y="260.0" class="gval" text-anchor="end">0.58</text><rect x="0" y="282.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="306.0" class="word">forehead</text><text x="154" y="306.0" class="gval" text-anchor="end">0.72</text><rect x="0" y="328.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="352.0" class="word">forehead</text><text x="154" y="352.0" class="gval" text-anchor="end">0.72</text><circle cx="316.0" cy="49.0" r="4" class="node"/><circle cx="316.0" cy="141.0" r="4" class="node"/><circle cx="316.0" cy="233.0" r="4" class="node"/><circle cx="316.0" cy="325.0" r="4" class="node"/><circle cx="466.0" cy="95.0" r="4" class="node"/><circle cx="466.0" cy="279.0" r="4" class="node"/><circle cx="616.0" cy="187.0" r="4" class="node"/><rect x="642.0" y="174.0" width="180" height="26" rx="6" class="champion"/><text x="652.0" y="192.0" class="champion-label">x_t = face</text></svg></div>
+      <table class='cands'><thead><tr><th>leaf</th><th>candidate</th><th>model p</th><th>g<sub>1</sub></th><th>g<sub>2</sub></th><th>g<sub>3</sub></th><th>result</th></tr></thead><tbody><tr><td class='num'>1</td><td class='word'>head</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.16)'>0.12</td><td class='num g' style='background:rgba(34,139,84,0.47)'>0.67</td><td class='num g' style='background:rgba(34,139,84,0.12)'>0.03</td><td class='result'>eliminated</td></tr><tr><td class='num'>2</td><td class='word'>face</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.42)'>0.58</td><td class='num g' style='background:rgba(34,139,84,0.53)'>0.79</td><td class='num g' style='background:rgba(34,139,84,0.36)'>0.48</td><td class='result win'>champion</td></tr><tr><td class='num'>3</td><td class='word'>forehead</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.50)'>0.72</td><td class='num g' style='background:rgba(34,139,84,0.25)'>0.28</td><td class='num g' style='background:rgba(34,139,84,0.56)'>0.83</td><td class='result'>eliminated</td></tr><tr><td class='num'>4</td><td class='word'>face</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.42)'>0.58</td><td class='num g' style='background:rgba(34,139,84,0.53)'>0.79</td><td class='num g' style='background:rgba(34,139,84,0.36)'>0.48</td><td class='result'>eliminated</td></tr><tr><td class='num'>5</td><td class='word'>face</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.42)'>0.58</td><td class='num g' style='background:rgba(34,139,84,0.53)'>0.79</td><td class='num g' style='background:rgba(34,139,84,0.36)'>0.48</td><td class='result'>eliminated</td></tr><tr><td class='num'>6</td><td class='word'>face</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.42)'>0.58</td><td class='num g' style='background:rgba(34,139,84,0.53)'>0.79</td><td class='num g' style='background:rgba(34,139,84,0.36)'>0.48</td><td class='result'>eliminated</td></tr><tr><td class='num'>7</td><td class='word'>forehead</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.50)'>0.72</td><td class='num g' style='background:rgba(34,139,84,0.25)'>0.28</td><td class='num g' style='background:rgba(34,139,84,0.56)'>0.83</td><td class='result'>eliminated</td></tr><tr><td class='num'>8</td><td class='word'>forehead</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.50)'>0.72</td><td class='num g' style='background:rgba(34,139,84,0.25)'>0.28</td><td class='num g' style='background:rgba(34,139,84,0.56)'>0.83</td><td class='result'>eliminated</td></tr></tbody></table>
+    </section>
+    
+    <section class="card">
+      <div class="card-head">
+        <span class="pos">position 928</span>
+        <span class="pill">original <b>victory</b></span>
+        <span class="pill plain">plain <b>defeat</b></span>
+        <span class="pill marked">marked <b>success</b></span>
+      </div>
+      <p class="model-line">model proposes: defeat 0.42, success 0.42, victory 0.15</p>
+      <div class="bracket-wrap"><svg class="bracket" viewBox="0 0 846 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tournament bracket for one token"><text x="316.0" y="14" class="cap">g<sub>1</sub></text><text x="466.0" y="14" class="cap">g<sub>2</sub></text><text x="616.0" y="14" class="cap">g<sub>3</sub></text><line x1="166.0" y1="26.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="118.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="164.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="256.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="302.0" x2="316.0" y2="325.0" class="edge"/><line x1="166.0" y1="348.0" x2="316.0" y2="325.0" class="edge"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="141.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge"/><line x1="316.0" y1="325.0" x2="466.0" y2="279.0" class="edge"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge win"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge win"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge win"/><rect x="0" y="6.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="30.0" class="word">victory</text><text x="154" y="30.0" class="gval" text-anchor="end">0.37</text><rect x="0" y="52.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="76.0" class="word">defeat</text><text x="154" y="76.0" class="gval" text-anchor="end">0.53</text><rect x="0" y="98.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="122.0" class="word">defeat</text><text x="154" y="122.0" class="gval" text-anchor="end">0.53</text><rect x="0" y="144.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="168.0" class="word">defeat</text><text x="154" y="168.0" class="gval" text-anchor="end">0.53</text><rect x="0" y="190.0" width="160" height="40.0" rx="5" class="leaf winner"/><text x="7" y="214.0" class="word">success</text><text x="154" y="214.0" class="gval" text-anchor="end">0.64</text><rect x="0" y="236.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="260.0" class="word">defeat</text><text x="154" y="260.0" class="gval" text-anchor="end">0.53</text><rect x="0" y="282.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="306.0" class="word">success</text><text x="154" y="306.0" class="gval" text-anchor="end">0.64</text><rect x="0" y="328.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="352.0" class="word">success</text><text x="154" y="352.0" class="gval" text-anchor="end">0.64</text><circle cx="316.0" cy="49.0" r="4" class="node"/><circle cx="316.0" cy="141.0" r="4" class="node"/><circle cx="316.0" cy="233.0" r="4" class="node"/><circle cx="316.0" cy="325.0" r="4" class="node"/><circle cx="466.0" cy="95.0" r="4" class="node"/><circle cx="466.0" cy="279.0" r="4" class="node"/><circle cx="616.0" cy="187.0" r="4" class="node"/><rect x="642.0" y="174.0" width="180" height="26" rx="6" class="champion"/><text x="652.0" y="192.0" class="champion-label">x_t = success</text></svg></div>
+      <table class='cands'><thead><tr><th>leaf</th><th>candidate</th><th>model p</th><th>g<sub>1</sub></th><th>g<sub>2</sub></th><th>g<sub>3</sub></th><th>result</th></tr></thead><tbody><tr><td class='num'>1</td><td class='word'>victory</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.31)'>0.37</td><td class='num g' style='background:rgba(34,139,84,0.20)'>0.18</td><td class='num g' style='background:rgba(34,139,84,0.44)'>0.63</td><td class='result'>eliminated</td></tr><tr><td class='num'>2</td><td class='word'>defeat</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.39)'>0.53</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.05</td><td class='num g' style='background:rgba(34,139,84,0.12)'>0.04</td><td class='result'>eliminated</td></tr><tr><td class='num'>3</td><td class='word'>defeat</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.39)'>0.53</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.05</td><td class='num g' style='background:rgba(34,139,84,0.12)'>0.04</td><td class='result'>eliminated</td></tr><tr><td class='num'>4</td><td class='word'>defeat</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.39)'>0.53</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.05</td><td class='num g' style='background:rgba(34,139,84,0.12)'>0.04</td><td class='result'>eliminated</td></tr><tr><td class='num'>5</td><td class='word'>success</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.45)'>0.64</td><td class='num g' style='background:rgba(34,139,84,0.60)'>0.91</td><td class='num g' style='background:rgba(34,139,84,0.54)'>0.79</td><td class='result win'>champion</td></tr><tr><td class='num'>6</td><td class='word'>defeat</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.39)'>0.53</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.05</td><td class='num g' style='background:rgba(34,139,84,0.12)'>0.04</td><td class='result'>eliminated</td></tr><tr><td class='num'>7</td><td class='word'>success</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.45)'>0.64</td><td class='num g' style='background:rgba(34,139,84,0.60)'>0.91</td><td class='num g' style='background:rgba(34,139,84,0.54)'>0.79</td><td class='result'>eliminated</td></tr><tr><td class='num'>8</td><td class='word'>success</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.45)'>0.64</td><td class='num g' style='background:rgba(34,139,84,0.60)'>0.91</td><td class='num g' style='background:rgba(34,139,84,0.54)'>0.79</td><td class='result'>eliminated</td></tr></tbody></table>
+    </section>
+    
+    <section class="card">
+      <div class="card-head">
+        <span class="pos">position 984</span>
+        <span class="pill">original <b>looks</b></span>
+        <span class="pill plain">plain <b>sounds</b></span>
+        <span class="pill marked">marked <b>seems</b></span>
+      </div>
+      <p class="model-line">model proposes: seems 0.42, sounds 0.42, looks 0.15</p>
+      <div class="bracket-wrap"><svg class="bracket" viewBox="0 0 846 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tournament bracket for one token"><text x="316.0" y="14" class="cap">g<sub>1</sub></text><text x="466.0" y="14" class="cap">g<sub>2</sub></text><text x="616.0" y="14" class="cap">g<sub>3</sub></text><line x1="166.0" y1="26.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="118.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="164.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="256.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="302.0" x2="316.0" y2="325.0" class="edge"/><line x1="166.0" y1="348.0" x2="316.0" y2="325.0" class="edge"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="141.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge"/><line x1="316.0" y1="325.0" x2="466.0" y2="279.0" class="edge"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge win"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge win"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge win"/><rect x="0" y="6.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="30.0" class="word">sounds</text><text x="154" y="30.0" class="gval" text-anchor="end">0.29</text><rect x="0" y="52.0" width="160" height="40.0" rx="5" class="leaf winner"/><text x="7" y="76.0" class="word">seems</text><text x="154" y="76.0" class="gval" text-anchor="end">0.98</text><rect x="0" y="98.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="122.0" class="word">sounds</text><text x="154" y="122.0" class="gval" text-anchor="end">0.29</text><rect x="0" y="144.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="168.0" class="word">sounds</text><text x="154" y="168.0" class="gval" text-anchor="end">0.29</text><rect x="0" y="190.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="214.0" class="word">looks</text><text x="154" y="214.0" class="gval" text-anchor="end">0.01</text><rect x="0" y="236.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="260.0" class="word">seems</text><text x="154" y="260.0" class="gval" text-anchor="end">0.98</text><rect x="0" y="282.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="306.0" class="word">sounds</text><text x="154" y="306.0" class="gval" text-anchor="end">0.29</text><rect x="0" y="328.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="352.0" class="word">sounds</text><text x="154" y="352.0" class="gval" text-anchor="end">0.29</text><circle cx="316.0" cy="49.0" r="4" class="node"/><circle cx="316.0" cy="141.0" r="4" class="node"/><circle cx="316.0" cy="233.0" r="4" class="node"/><circle cx="316.0" cy="325.0" r="4" class="node"/><circle cx="466.0" cy="95.0" r="4" class="node"/><circle cx="466.0" cy="279.0" r="4" class="node"/><circle cx="616.0" cy="187.0" r="4" class="node"/><rect x="642.0" y="174.0" width="180" height="26" rx="6" class="champion"/><text x="652.0" y="192.0" class="champion-label">x_t = seems</text></svg></div>
+      <table class='cands'><thead><tr><th>leaf</th><th>candidate</th><th>model p</th><th>g<sub>1</sub></th><th>g<sub>2</sub></th><th>g<sub>3</sub></th><th>result</th></tr></thead><tbody><tr><td class='num'>1</td><td class='word'>sounds</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.26)'>0.29</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.32)'>0.40</td><td class='result'>eliminated</td></tr><tr><td class='num'>2</td><td class='word'>seems</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.64)'>0.98</td><td class='num g' style='background:rgba(34,139,84,0.38)'>0.51</td><td class='num g' style='background:rgba(34,139,84,0.64)'>0.98</td><td class='result win'>champion</td></tr><tr><td class='num'>3</td><td class='word'>sounds</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.26)'>0.29</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.32)'>0.40</td><td class='result'>eliminated</td></tr><tr><td class='num'>4</td><td class='word'>sounds</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.26)'>0.29</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.32)'>0.40</td><td class='result'>eliminated</td></tr><tr><td class='num'>5</td><td class='word'>looks</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.10)'>0.01</td><td class='num g' style='background:rgba(34,139,84,0.43)'>0.59</td><td class='num g' style='background:rgba(34,139,84,0.42)'>0.59</td><td class='result'>eliminated</td></tr><tr><td class='num'>6</td><td class='word'>seems</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.64)'>0.98</td><td class='num g' style='background:rgba(34,139,84,0.38)'>0.51</td><td class='num g' style='background:rgba(34,139,84,0.64)'>0.98</td><td class='result'>eliminated</td></tr><tr><td class='num'>7</td><td class='word'>sounds</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.26)'>0.29</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.32)'>0.40</td><td class='result'>eliminated</td></tr><tr><td class='num'>8</td><td class='word'>sounds</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.26)'>0.29</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.32)'>0.40</td><td class='result'>eliminated</td></tr></tbody></table>
+    </section>
+    
+    <section class="card">
+      <div class="card-head">
+        <span class="pos">position 1872</span>
+        <span class="pill">original <b>half-way</b></span>
+        <span class="pill plain">plain <b>way</b></span>
+        <span class="pill marked">marked <b>half</b></span>
+      </div>
+      <p class="model-line">model proposes: half 0.42, way 0.42, half-way 0.15</p>
+      <div class="bracket-wrap"><svg class="bracket" viewBox="0 0 846 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tournament bracket for one token"><text x="316.0" y="14" class="cap">g<sub>1</sub></text><text x="466.0" y="14" class="cap">g<sub>2</sub></text><text x="616.0" y="14" class="cap">g<sub>3</sub></text><line x1="166.0" y1="26.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="118.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="164.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="256.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="302.0" x2="316.0" y2="325.0" class="edge"/><line x1="166.0" y1="348.0" x2="316.0" y2="325.0" class="edge"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="141.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge"/><line x1="316.0" y1="325.0" x2="466.0" y2="279.0" class="edge"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge win"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge win"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge win"/><rect x="0" y="6.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="30.0" class="word">half</text><text x="154" y="30.0" class="gval" text-anchor="end">0.45</text><rect x="0" y="52.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="76.0" class="word">half</text><text x="154" y="76.0" class="gval" text-anchor="end">0.45</text><rect x="0" y="98.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="122.0" class="word">way</text><text x="154" y="122.0" class="gval" text-anchor="end">0.02</text><rect x="0" y="144.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="168.0" class="word">half</text><text x="154" y="168.0" class="gval" text-anchor="end">0.45</text><rect x="0" y="190.0" width="160" height="40.0" rx="5" class="leaf winner"/><text x="7" y="214.0" class="word">half</text><text x="154" y="214.0" class="gval" text-anchor="end">0.45</text><rect x="0" y="236.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="260.0" class="word">way</text><text x="154" y="260.0" class="gval" text-anchor="end">0.02</text><rect x="0" y="282.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="306.0" class="word">way</text><text x="154" y="306.0" class="gval" text-anchor="end">0.02</text><rect x="0" y="328.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="352.0" class="word">half-way</text><text x="154" y="352.0" class="gval" text-anchor="end">0.67</text><circle cx="316.0" cy="49.0" r="4" class="node"/><circle cx="316.0" cy="141.0" r="4" class="node"/><circle cx="316.0" cy="233.0" r="4" class="node"/><circle cx="316.0" cy="325.0" r="4" class="node"/><circle cx="466.0" cy="95.0" r="4" class="node"/><circle cx="466.0" cy="279.0" r="4" class="node"/><circle cx="616.0" cy="187.0" r="4" class="node"/><rect x="642.0" y="174.0" width="180" height="26" rx="6" class="champion"/><text x="652.0" y="192.0" class="champion-label">x_t = half</text></svg></div>
+      <table class='cands'><thead><tr><th>leaf</th><th>candidate</th><th>model p</th><th>g<sub>1</sub></th><th>g<sub>2</sub></th><th>g<sub>3</sub></th><th>result</th></tr></thead><tbody><tr><td class='num'>1</td><td class='word'>half</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.41)'>0.56</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.06</td><td class='result'>eliminated</td></tr><tr><td class='num'>2</td><td class='word'>half</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.41)'>0.56</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.06</td><td class='result'>eliminated</td></tr><tr><td class='num'>3</td><td class='word'>way</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.11)'>0.02</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.94</td><td class='num g' style='background:rgba(34,139,84,0.26)'>0.28</td><td class='result'>eliminated</td></tr><tr><td class='num'>4</td><td class='word'>half</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.41)'>0.56</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.06</td><td class='result'>eliminated</td></tr><tr><td class='num'>5</td><td class='word'>half</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.41)'>0.56</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.06</td><td class='result win'>champion</td></tr><tr><td class='num'>6</td><td class='word'>way</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.11)'>0.02</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.94</td><td class='num g' style='background:rgba(34,139,84,0.26)'>0.28</td><td class='result'>eliminated</td></tr><tr><td class='num'>7</td><td class='word'>way</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.11)'>0.02</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.94</td><td class='num g' style='background:rgba(34,139,84,0.26)'>0.28</td><td class='result'>eliminated</td></tr><tr><td class='num'>8</td><td class='word'>half-way</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.47)'>0.67</td><td class='num g' style='background:rgba(34,139,84,0.36)'>0.48</td><td class='num g' style='background:rgba(34,139,84,0.11)'>0.01</td><td class='result'>eliminated</td></tr></tbody></table>
+    </section>
+    
+    <section class="card">
+      <div class="card-head">
+        <span class="pos">position 2064</span>
+        <span class="pill">original <b>exquisite</b></span>
+        <span class="pill plain">plain <b>magnificent</b></span>
+        <span class="pill marked">marked <b>delightful</b></span>
+      </div>
+      <p class="model-line">model proposes: magnificent 0.42, delightful 0.42, exquisite 0.15</p>
+      <div class="bracket-wrap"><svg class="bracket" viewBox="0 0 846 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tournament bracket for one token"><text x="316.0" y="14" class="cap">g<sub>1</sub></text><text x="466.0" y="14" class="cap">g<sub>2</sub></text><text x="616.0" y="14" class="cap">g<sub>3</sub></text><line x1="166.0" y1="26.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="118.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="164.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="256.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="302.0" x2="316.0" y2="325.0" class="edge"/><line x1="166.0" y1="348.0" x2="316.0" y2="325.0" class="edge"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="141.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge"/><line x1="316.0" y1="325.0" x2="466.0" y2="279.0" class="edge"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge win"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge win"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge win"/><rect x="0" y="6.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="30.0" class="word">delightful</text><text x="154" y="30.0" class="gval" text-anchor="end">0.95</text><rect x="0" y="52.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="76.0" class="word">delightful</text><text x="154" y="76.0" class="gval" text-anchor="end">0.95</text><rect x="0" y="98.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="122.0" class="word">magnificent</text><text x="154" y="122.0" class="gval" text-anchor="end">1.00</text><rect x="0" y="144.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="168.0" class="word">magnificent</text><text x="154" y="168.0" class="gval" text-anchor="end">1.00</text><rect x="0" y="190.0" width="160" height="40.0" rx="5" class="leaf winner"/><text x="7" y="214.0" class="word">delightful</text><text x="154" y="214.0" class="gval" text-anchor="end">0.95</text><rect x="0" y="236.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="260.0" class="word">exquisite</text><text x="154" y="260.0" class="gval" text-anchor="end">0.45</text><rect x="0" y="282.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="306.0" class="word">delightful</text><text x="154" y="306.0" class="gval" text-anchor="end">0.95</text><rect x="0" y="328.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="352.0" class="word">exquisite</text><text x="154" y="352.0" class="gval" text-anchor="end">0.45</text><circle cx="316.0" cy="49.0" r="4" class="node"/><circle cx="316.0" cy="141.0" r="4" class="node"/><circle cx="316.0" cy="233.0" r="4" class="node"/><circle cx="316.0" cy="325.0" r="4" class="node"/><circle cx="466.0" cy="95.0" r="4" class="node"/><circle cx="466.0" cy="279.0" r="4" class="node"/><circle cx="616.0" cy="187.0" r="4" class="node"/><rect x="642.0" y="174.0" width="180" height="26" rx="6" class="champion"/><text x="652.0" y="192.0" class="champion-label">x_t = delightful</text></svg></div>
+      <table class='cands'><thead><tr><th>leaf</th><th>candidate</th><th>model p</th><th>g<sub>1</sub></th><th>g<sub>2</sub></th><th>g<sub>3</sub></th><th>result</th></tr></thead><tbody><tr><td class='num'>1</td><td class='word'>delightful</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.95</td><td class='num g' style='background:rgba(34,139,84,0.65)'>1.00</td><td class='num g' style='background:rgba(34,139,84,0.42)'>0.58</td><td class='result'>eliminated</td></tr><tr><td class='num'>2</td><td class='word'>delightful</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.95</td><td class='num g' style='background:rgba(34,139,84,0.65)'>1.00</td><td class='num g' style='background:rgba(34,139,84,0.42)'>0.58</td><td class='result'>eliminated</td></tr><tr><td class='num'>3</td><td class='word'>magnificent</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.65)'>1.00</td><td class='num g' style='background:rgba(34,139,84,0.24)'>0.26</td><td class='num g' style='background:rgba(34,139,84,0.53)'>0.78</td><td class='result'>eliminated</td></tr><tr><td class='num'>4</td><td class='word'>magnificent</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.65)'>1.00</td><td class='num g' style='background:rgba(34,139,84,0.24)'>0.26</td><td class='num g' style='background:rgba(34,139,84,0.53)'>0.78</td><td class='result'>eliminated</td></tr><tr><td class='num'>5</td><td class='word'>delightful</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.95</td><td class='num g' style='background:rgba(34,139,84,0.65)'>1.00</td><td class='num g' style='background:rgba(34,139,84,0.42)'>0.58</td><td class='result win'>champion</td></tr><tr><td class='num'>6</td><td class='word'>exquisite</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.41)'>0.56</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.05</td><td class='result'>eliminated</td></tr><tr><td class='num'>7</td><td class='word'>delightful</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.95</td><td class='num g' style='background:rgba(34,139,84,0.65)'>1.00</td><td class='num g' style='background:rgba(34,139,84,0.42)'>0.58</td><td class='result'>eliminated</td></tr><tr><td class='num'>8</td><td class='word'>exquisite</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.35)'>0.45</td><td class='num g' style='background:rgba(34,139,84,0.41)'>0.56</td><td class='num g' style='background:rgba(34,139,84,0.13)'>0.05</td><td class='result'>eliminated</td></tr></tbody></table>
+    </section>
+    
+    <section class="card">
+      <div class="card-head">
+        <span class="pos">position 2848</span>
+        <span class="pill">original <b>brother</b></span>
+        <span class="pill plain">plain <b>brother</b></span>
+        <span class="pill marked">marked <b>mother</b></span>
+      </div>
+      <p class="model-line">model proposes: father 0.42, mother 0.42, brother 0.15</p>
+      <div class="bracket-wrap"><svg class="bracket" viewBox="0 0 846 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tournament bracket for one token"><text x="316.0" y="14" class="cap">g<sub>1</sub></text><text x="466.0" y="14" class="cap">g<sub>2</sub></text><text x="616.0" y="14" class="cap">g<sub>3</sub></text><line x1="166.0" y1="26.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="118.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="164.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="256.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="302.0" x2="316.0" y2="325.0" class="edge"/><line x1="166.0" y1="348.0" x2="316.0" y2="325.0" class="edge"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="141.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge"/><line x1="316.0" y1="325.0" x2="466.0" y2="279.0" class="edge"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge win"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge win"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge win"/><rect x="0" y="6.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="30.0" class="word">brother</text><text x="154" y="30.0" class="gval" text-anchor="end">0.23</text><rect x="0" y="52.0" width="160" height="40.0" rx="5" class="leaf winner"/><text x="7" y="76.0" class="word">mother</text><text x="154" y="76.0" class="gval" text-anchor="end">0.97</text><rect x="0" y="98.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="122.0" class="word">brother</text><text x="154" y="122.0" class="gval" text-anchor="end">0.23</text><rect x="0" y="144.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="168.0" class="word">brother</text><text x="154" y="168.0" class="gval" text-anchor="end">0.23</text><rect x="0" y="190.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="214.0" class="word">father</text><text x="154" y="214.0" class="gval" text-anchor="end">0.94</text><rect x="0" y="236.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="260.0" class="word">father</text><text x="154" y="260.0" class="gval" text-anchor="end">0.94</text><rect x="0" y="282.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="306.0" class="word">brother</text><text x="154" y="306.0" class="gval" text-anchor="end">0.23</text><rect x="0" y="328.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="352.0" class="word">father</text><text x="154" y="352.0" class="gval" text-anchor="end">0.94</text><circle cx="316.0" cy="49.0" r="4" class="node"/><circle cx="316.0" cy="141.0" r="4" class="node"/><circle cx="316.0" cy="233.0" r="4" class="node"/><circle cx="316.0" cy="325.0" r="4" class="node"/><circle cx="466.0" cy="95.0" r="4" class="node"/><circle cx="466.0" cy="279.0" r="4" class="node"/><circle cx="616.0" cy="187.0" r="4" class="node"/><rect x="642.0" y="174.0" width="180" height="26" rx="6" class="champion"/><text x="652.0" y="192.0" class="champion-label">x_t = mother</text></svg></div>
+      <table class='cands'><thead><tr><th>leaf</th><th>candidate</th><th>model p</th><th>g<sub>1</sub></th><th>g<sub>2</sub></th><th>g<sub>3</sub></th><th>result</th></tr></thead><tbody><tr><td class='num'>1</td><td class='word'>brother</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.23)'>0.23</td><td class='num g' style='background:rgba(34,139,84,0.12)'>0.04</td><td class='num g' style='background:rgba(34,139,84,0.36)'>0.48</td><td class='result'>eliminated</td></tr><tr><td class='num'>2</td><td class='word'>mother</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.63)'>0.97</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.95</td><td class='num g' style='background:rgba(34,139,84,0.48)'>0.70</td><td class='result win'>champion</td></tr><tr><td class='num'>3</td><td class='word'>brother</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.23)'>0.23</td><td class='num g' style='background:rgba(34,139,84,0.12)'>0.04</td><td class='num g' style='background:rgba(34,139,84,0.36)'>0.48</td><td class='result'>eliminated</td></tr><tr><td class='num'>4</td><td class='word'>brother</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.23)'>0.23</td><td class='num g' style='background:rgba(34,139,84,0.12)'>0.04</td><td class='num g' style='background:rgba(34,139,84,0.36)'>0.48</td><td class='result'>eliminated</td></tr><tr><td class='num'>5</td><td class='word'>father</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.94</td><td class='num g' style='background:rgba(34,139,84,0.43)'>0.59</td><td class='num g' style='background:rgba(34,139,84,0.37)'>0.49</td><td class='result'>eliminated</td></tr><tr><td class='num'>6</td><td class='word'>father</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.94</td><td class='num g' style='background:rgba(34,139,84,0.43)'>0.59</td><td class='num g' style='background:rgba(34,139,84,0.37)'>0.49</td><td class='result'>eliminated</td></tr><tr><td class='num'>7</td><td class='word'>brother</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.23)'>0.23</td><td class='num g' style='background:rgba(34,139,84,0.12)'>0.04</td><td class='num g' style='background:rgba(34,139,84,0.36)'>0.48</td><td class='result'>eliminated</td></tr><tr><td class='num'>8</td><td class='word'>father</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.62)'>0.94</td><td class='num g' style='background:rgba(34,139,84,0.43)'>0.59</td><td class='num g' style='background:rgba(34,139,84,0.37)'>0.49</td><td class='result'>eliminated</td></tr></tbody></table>
+    </section>
+    
+    <section class="card">
+      <div class="card-head">
+        <span class="pos">position 2880</span>
+        <span class="pill">original <b>comes</b></span>
+        <span class="pill plain">plain <b>comes</b></span>
+        <span class="pill marked">marked <b>gets</b></span>
+      </div>
+      <p class="model-line">model proposes: goes 0.42, gets 0.42, comes 0.15</p>
+      <div class="bracket-wrap"><svg class="bracket" viewBox="0 0 846 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tournament bracket for one token"><text x="316.0" y="14" class="cap">g<sub>1</sub></text><text x="466.0" y="14" class="cap">g<sub>2</sub></text><text x="616.0" y="14" class="cap">g<sub>3</sub></text><line x1="166.0" y1="26.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="72.0" x2="316.0" y2="49.0" class="edge"/><line x1="166.0" y1="118.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="164.0" x2="316.0" y2="141.0" class="edge"/><line x1="166.0" y1="210.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="256.0" x2="316.0" y2="233.0" class="edge"/><line x1="166.0" y1="302.0" x2="316.0" y2="325.0" class="edge"/><line x1="166.0" y1="348.0" x2="316.0" y2="325.0" class="edge"/><line x1="316.0" y1="49.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="141.0" x2="466.0" y2="95.0" class="edge"/><line x1="316.0" y1="233.0" x2="466.0" y2="279.0" class="edge"/><line x1="316.0" y1="325.0" x2="466.0" y2="279.0" class="edge"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge"/><line x1="466.0" y1="279.0" x2="616.0" y2="187.0" class="edge"/><line x1="166.0" y1="118.0" x2="316.0" y2="141.0" class="edge win"/><line x1="316.0" y1="141.0" x2="466.0" y2="95.0" class="edge win"/><line x1="466.0" y1="95.0" x2="616.0" y2="187.0" class="edge win"/><rect x="0" y="6.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="30.0" class="word">comes</text><text x="154" y="30.0" class="gval" text-anchor="end">0.93</text><rect x="0" y="52.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="76.0" class="word">gets</text><text x="154" y="76.0" class="gval" text-anchor="end">0.60</text><rect x="0" y="98.0" width="160" height="40.0" rx="5" class="leaf winner"/><text x="7" y="122.0" class="word">gets</text><text x="154" y="122.0" class="gval" text-anchor="end">0.60</text><rect x="0" y="144.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="168.0" class="word">goes</text><text x="154" y="168.0" class="gval" text-anchor="end">0.09</text><rect x="0" y="190.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="214.0" class="word">comes</text><text x="154" y="214.0" class="gval" text-anchor="end">0.93</text><rect x="0" y="236.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="260.0" class="word">gets</text><text x="154" y="260.0" class="gval" text-anchor="end">0.60</text><rect x="0" y="282.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="306.0" class="word">gets</text><text x="154" y="306.0" class="gval" text-anchor="end">0.60</text><rect x="0" y="328.0" width="160" height="40.0" rx="5" class="leaf"/><text x="7" y="352.0" class="word">goes</text><text x="154" y="352.0" class="gval" text-anchor="end">0.09</text><circle cx="316.0" cy="49.0" r="4" class="node"/><circle cx="316.0" cy="141.0" r="4" class="node"/><circle cx="316.0" cy="233.0" r="4" class="node"/><circle cx="316.0" cy="325.0" r="4" class="node"/><circle cx="466.0" cy="95.0" r="4" class="node"/><circle cx="466.0" cy="279.0" r="4" class="node"/><circle cx="616.0" cy="187.0" r="4" class="node"/><rect x="642.0" y="174.0" width="180" height="26" rx="6" class="champion"/><text x="652.0" y="192.0" class="champion-label">x_t = gets</text></svg></div>
+      <table class='cands'><thead><tr><th>leaf</th><th>candidate</th><th>model p</th><th>g<sub>1</sub></th><th>g<sub>2</sub></th><th>g<sub>3</sub></th><th>result</th></tr></thead><tbody><tr><td class='num'>1</td><td class='word'>comes</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.61)'>0.93</td><td class='num g' style='background:rgba(34,139,84,0.59)'>0.89</td><td class='num g' style='background:rgba(34,139,84,0.49)'>0.70</td><td class='result'>eliminated</td></tr><tr><td class='num'>2</td><td class='word'>gets</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.43)'>0.60</td><td class='num g' style='background:rgba(34,139,84,0.64)'>0.99</td><td class='num g' style='background:rgba(34,139,84,0.23)'>0.23</td><td class='result'>eliminated</td></tr><tr><td class='num'>3</td><td class='word'>gets</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.43)'>0.60</td><td class='num g' style='background:rgba(34,139,84,0.64)'>0.99</td><td class='num g' style='background:rgba(34,139,84,0.23)'>0.23</td><td class='result win'>champion</td></tr><tr><td class='num'>4</td><td class='word'>goes</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.15)'>0.09</td><td class='num g' style='background:rgba(34,139,84,0.16)'>0.11</td><td class='num g' style='background:rgba(34,139,84,0.49)'>0.70</td><td class='result'>eliminated</td></tr><tr><td class='num'>5</td><td class='word'>comes</td><td class='num'>0.150</td><td class='num g' style='background:rgba(34,139,84,0.61)'>0.93</td><td class='num g' style='background:rgba(34,139,84,0.59)'>0.89</td><td class='num g' style='background:rgba(34,139,84,0.49)'>0.70</td><td class='result'>eliminated</td></tr><tr><td class='num'>6</td><td class='word'>gets</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.43)'>0.60</td><td class='num g' style='background:rgba(34,139,84,0.64)'>0.99</td><td class='num g' style='background:rgba(34,139,84,0.23)'>0.23</td><td class='result'>eliminated</td></tr><tr><td class='num'>7</td><td class='word'>gets</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.43)'>0.60</td><td class='num g' style='background:rgba(34,139,84,0.64)'>0.99</td><td class='num g' style='background:rgba(34,139,84,0.23)'>0.23</td><td class='result'>eliminated</td></tr><tr><td class='num'>8</td><td class='word'>goes</td><td class='num'>0.425</td><td class='num g' style='background:rgba(34,139,84,0.15)'>0.09</td><td class='num g' style='background:rgba(34,139,84,0.16)'>0.11</td><td class='num g' style='background:rgba(34,139,84,0.49)'>0.70</td><td class='result'>eliminated</td></tr></tbody></table>
+    </section>
+    
+
+  <h2>Reproduce</h2>
+  <pre class="note"><code>python tournament_watermark.py \
+  --source dorian.txt --layers 3 \
+  --model synonyms --synonym-mass 0.85 \
+  --ngram 4 --seed 2026 --key 23460616023329092 \
+  --max-tokens 0 --null-trials 200</code></pre>
+  <p class="note">
+    This is a teaching implementation, not a production watermark: the model is a toy, the
+    key is public, and the p-values are illustrative.  SynthID-Text uses a real LLM,
+    <i>m</i> &asymp; 30 layers, and a vectorised tournament implementation.
+  </p>
+</body>
+</html>

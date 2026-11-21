@@ -1,0 +1,74 @@
+{
+  "settings": {
+    "source": "dorian.txt",
+    "model": "synonyms",
+    "model_label": "synonym model, synonym mass 0.85 (170 entries from built-in curated table)",
+    "synonyms": "curated",
+    "synonym_source": "built-in curated table",
+    "synonym_mass": 0.85,
+    "layers": 3,
+    "ngram": 4,
+    "context_mass": 0.45,
+    "context_order": 3,
+    "top_k": 12,
+    "seed": 2026,
+    "key": 23460616023329092,
+    "max_tokens": 0,
+    "null_trials": 200,
+    "g_values": "uniform",
+    "candidates": 8
+  },
+  "change_rates_percent": {
+    "plain_vs_original": 8.673613066741764,
+    "marked_vs_original": 8.420163334272036,
+    "marked_vs_plain": 4.928189242466911
+  },
+  "scores": {
+    "original": {
+      "tokens": 3551,
+      "observations": 10653,
+      "mean_g": 0.500993949846297,
+      "z": 0.35537842429920025,
+      "p_value": 0.3611530551300379
+    },
+    "plain": {
+      "tokens": 3551,
+      "observations": 10653,
+      "mean_g": 0.49965220772383906,
+      "z": -0.12435020896273583,
+      "p_value": 0.5494810026208741
+    },
+    "marked": {
+      "tokens": 3551,
+      "observations": 10653,
+      "mean_g": 0.5056748595439827,
+      "z": 2.028998395012886,
+      "p_value": 0.021229226894424795
+    }
+  },
+  "null": {
+    "original": {
+      "trials": 200,
+      "null_mean": 0.5002074062923865,
+      "null_std": 0.002795901780634051,
+      "p_value": 0.39800995024875624
+    },
+    "plain": {
+      "trials": 200,
+      "null_mean": 0.5000617109708719,
+      "null_std": 0.0025510816723083737,
+      "p_value": 0.5870646766169154
+    },
+    "marked": {
+      "trials": 200,
+      "null_mean": 0.5000665615198112,
+      "null_std": 0.0025783457915582145,
+      "p_value": 0.004975124378109453
+    }
+  },
+  "empirical_p": {
+    "original": 0.39800995024875624,
+    "plain": 0.5870646766169154,
+    "marked": 0.004975124378109453
+  }
+}
