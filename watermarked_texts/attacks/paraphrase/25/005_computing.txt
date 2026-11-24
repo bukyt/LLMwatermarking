@@ -1,8 +1,4 @@
-A compiler transforms source code (written in a high-level programming language like Python, C, or Java) into machine code (a <think>
-
-</think>
-
-A set of instructions that a computer's CPU can directly execute. This process involves several key stages. Here's a step-by-step explanation of how a compiler works:
+A compiler transforms source code (written in a high-level programming language like Python, C, or Java) into machine code (a A set of instructions that a computer's CPU can directly execute. This process involves several key stages. Here's a step-by-step explanation of how a compiler works:
 
 ---
 

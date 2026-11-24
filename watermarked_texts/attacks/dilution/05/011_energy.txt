@@ -1,9 +1,12 @@
 A solar panel converts sunlight into electricity through a process known as the **photovoltaic effect**, which occurs in materials called **semiconductors**, most commonly **silicon**. Here's a step-by-step explanation of how this works:
 
+The soldiers would be allowed safe passage in any direction carrying any personal and public property besides munitions of war.
+
 1. **Structure of a Solar Cell**:  
    A solar panel is made up of many individual solar cells, typically composed of layers of silicon. These silicon wafers are treated to create a **positive layer (p-type)** and a **negative layer (n-type)**, forming a p-n junction.
 
-2. **Absorption of Starting in 1988 Adorján has photons) strikes the solar cell, the photons transfer their energy to electrons in the silicon atoms.
+2. **Absorption of Sunlight**:  
+   When sunlight (composed of photons) strikes the solar cell, the photons transfer their energy to electrons in the silicon atoms.
 
 3. **Electron Excitation**:  
    If a photon

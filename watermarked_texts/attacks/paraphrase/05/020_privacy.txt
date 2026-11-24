@@ -11,9 +11,6 @@ Protecting personal data online is essential in today’s digital world. Here ar
 3. **Keep Software and Devices Updated**  
    - Regularly update operating systems, apps, and antivirus software to patch known security vulnerabilities.
 
-4. **Be <think>
-
-</think>
-
-Use of public Wi-Fi should be approached with caution. It is advisable to avoid logging into sensitive accounts or transmitting confidential information while connected to such networks. sensitive accounts (banking, email) on public Wi-Fi.  
+4. **Be Be cautious when using public Wi-Fi  
+   - Do not log into sensitive accounts (banking, email) on public Wi-Fi.  
    - Use a virtual

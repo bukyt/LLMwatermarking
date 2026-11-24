@@ -4,9 +4,5 @@ A compiler transforms source code (written in a high-level programming language 
 
 ### 1. **Lexical Analysis (Scanning)**
 - The source code is broken down into **tokens**.
-- <think>
-
-</think>
-
-A **lexer** (or scanner) is a program that processes a sequence of characters and breaks them into tokens. It identifies and categorizes these tokens according to a specific grammar, often used in the context of parsing code) reads the characters and groups them into meaningful units such as keywords, identifiers, operators, and punctuation.
+- A **scanner** (or lexer)) reads the characters and groups them into meaningful units such as keywords, identifiers, operators, and punctuation.
 - Example: The code `int x = 5;` becomes tokens

@@ -2,11 +2,7 @@ Probability is useful in everyday decisions because it helps us make informed, r
 
 For example:
 
-- **<think>
-
-</think>
-
-When choosing whether to bring an umbrella, one might apply probability to assess the likelihood of rain. rain. A 70% chance of rain makes it more reasonable to bring an umbrella than a 10% chance.
+- **When choosing whether to bring an umbrella, one might apply probability to assess the likelihood of rain. rain. A 70% chance of rain makes it more reasonable to bring an umbrella than a 10% chance.
   
 - **Health Decisions**: When evaluating whether to get a vaccine, you can use probability to understand the likelihood of contracting a disease versus the risk of side effects.
 

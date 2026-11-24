@@ -3,10 +3,6 @@ A compiler transforms source code (written in a high-level programming language 
 ---
 
 ### 1. **Lexical Analysis (Scanning)**
-- The source code is <think>
-
-</think>
-
-The text is divided into **tokens**.
+- The source code is Split into **tokens**.
 - A **lexer** (or scanner)) reads the characters and groups them into meaningful units such as keywords, identifiers, operators, and punctuation.
 - Example: The code `int x = 5;` becomes tokens

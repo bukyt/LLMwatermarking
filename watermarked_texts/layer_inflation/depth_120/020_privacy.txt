@@ -14,4 +14,4 @@ Protecting personal data online is essential in today’s digital world. Here ar
    - Updates often include security patches that fix vulnerabilities hackers exploit.
 
 4. **Be Cautious with Public Wi-Fi**  
-   - Avoid logging into sensitive accounts (
+   - Avoid accessing sensitive accounts (like

@@ -1,0 +1,6 @@
+A compiler transforms **source code** (written in a high-level programming language like C, Java, or Python) into a **machine-executable program** (a series of instructions that a computer’s CPU can directly run). This process involves several well-defined stages, each refining the code into a more machine-friendly form. Here’s a step-by-step explanation of how a compiler works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+The source code is broken down into **tokens** — the smallest meaningful units like keywords, identifiers (e.g., `x`, `main`), operators (`+`, `=`,

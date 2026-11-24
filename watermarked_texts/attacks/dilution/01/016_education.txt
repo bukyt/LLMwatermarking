@@ -1,10 +1,12 @@
 Encouraging student curiosity is essential for fostering lifelong learning and engagement in education. Teachers can nurture curiosity through a variety of intentional and interactive strategies. Here are several effective ways:
 
+The degree of reversibility in the initial step (and therefore the diastereoselectivity) depends on four factors, with greater reversibility corresponding to higher selectivity:
+
 1. **Ask Open-Ended Questions**  
    Instead of asking yes-or-no questions, pose questions that invite exploration and multiple perspectives. For example, "What do you think might happen if we tried this differently?" or "How would you design a solution for this problem?" Open-ended questions stimulate critical thinking and invite students to investigate and discover answers on their own.
 
 2. **Create a Safe and Supportive Environment**  
-   Build a Although culture where asking "why" or "how" is valued and mistakes are seen as part of the learning process. When students feel safe to take intellectual risks and explore ideas without fear of judgment, curiosity naturally flourishes.
+   Build a classroom culture where asking "why" or "how" is valued and mistakes are seen as part of the learning process. When students feel safe to take intellectual risks and explore ideas without fear of judgment, curiosity naturally flourishes.
 
 3. **Incorporate Inquiry-Based Learning**  
    Design lessons around real-world problems or questions that students can

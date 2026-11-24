@@ -223,16 +223,19 @@ def output_attack(
     original: str,
     changed: str,
     target_words: int,
+    actual_changed_pct: float | None = None,
 ) -> dict[str, Any]:
     output_path = root / "attacks" / attack / f"{percentage:02d}" / f"{text_id}.txt"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(changed.rstrip() + "\n", encoding="utf-8")
+    if actual_changed_pct is None:
+        actual_changed_pct = changed_word_percentage(original, changed)
     return {
         "text_id": text_id,
         "attack": attack,
         "requested_pct": percentage,
         "target_words": target_words,
-        "actual_changed_word_pct": round(changed_word_percentage(original, changed), 2),
+        "actual_changed_word_pct": round(actual_changed_pct, 2),
         "dilution_source": (
             "Salesforce/wikitext:wikitext-2-raw-v1/train" if attack == "dilution" else None
         ),
@@ -291,19 +294,114 @@ def get_wikitext_passages(cache_path: Path, limit: int = 200) -> list[str]:
     return passages[:limit]
 
 
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(\[])")
+
+
+def _clean_human(text: str) -> str:
+    """Detokenise WikiText markup so inserted text reads like normal prose."""
+    text = re.sub(r"\s*@([-.,])@\s*", r"\1", text)
+    text = text.replace("@@@", " ").replace("@@", " ").replace("\ufffd", "-")
+    text = re.sub(r"\s+'s\b", "'s", text)
+    text = re.sub(r"\s+([,.;:!?%])", r"\1", text)
+    text = re.sub(r"([(\[])\s+", r"\1", text)
+    text = re.sub(r"\s+([)\]}])", r"\1", text)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def _human_sentences(passage: str) -> list[str]:
+    """Split a human passage into whole, detokenised sentences."""
+    lines = [line for line in passage.splitlines() if len(WORD_RE.findall(line)) >= 3]
+    cleaned = _clean_human(" ".join(lines))
+    parts = [part.strip() for part in _SENTENCE_SPLIT_RE.split(cleaned)]
+    return [
+        part for part in parts
+        if len(WORD_RE.findall(part)) >= 5 and "==" not in part and "|" not in part
+    ]
+
+
+def _topic_overlap(content_words: set[str], passage: str) -> float:
+    words = {word.lower() for word in WORD_RE.findall(passage)} - _FUNCTION_WORDS
+    if not words:
+        return 0.0
+    return len(words & content_words) / len(words)
+
+
 def dilution_attack(
     original: str,
     human_passages: list[str],
     percentage: int,
     seed: int,
-) -> tuple[str, int]:
-    start, end, target_words = selected_word_span(original, percentage, seed)
-    passage = human_passages[seed % len(human_passages)]
-    human_words = WORD_RE.findall(passage)
-    if not human_words:
-        raise ValueError("Selected human-text passage contains no words.")
-    replacement = " ".join(human_words[:target_words])
-    return original[:start] + replacement + original[end:], target_words
+) -> tuple[str, int, float]:
+    """Insert human-written passages into the watermarked text (copy-paste dilution).
+
+    ``percentage`` is the target human share of the final document: 50 means
+    that half of the words in the result are human-written.  The watermarked
+    text is left intact; whole human sentences, taken from the passages whose
+    vocabulary overlaps the original most, are interleaved at paragraph
+    boundaries, so the detector's aggregate score is diluted by null material
+    rather than its watermarked tokens being replaced.
+    """
+    if not 0 < percentage < 100:
+        raise ValueError("Dilution percentage must be between 1 and 99.")
+    if not human_passages:
+        raise ValueError("No human-text passages available for dilution.")
+    rng = random.Random(seed)
+    original_words = len(WORD_RE.findall(original))
+    insert_target = max(1, round(percentage / (100 - percentage) * original_words))
+
+    content_words = {word.lower() for word in WORD_RE.findall(original)} - _FUNCTION_WORDS
+    ranked = sorted(
+        range(len(human_passages)),
+        key=lambda index: -_topic_overlap(content_words, human_passages[index]),
+    )
+    pool = [human_passages[index] for index in ranked[: max(1, len(human_passages) // 4)]]
+    rng.shuffle(pool)
+
+    sentences: list[str] = []
+    inserted_words = 0
+    for passage in pool:
+        for sentence in _human_sentences(passage):
+            sentences.append(sentence)
+            inserted_words += len(WORD_RE.findall(sentence))
+            if inserted_words >= insert_target:
+                break
+        if inserted_words >= insert_target:
+            break
+    if not sentences:
+        raise ValueError("No usable human sentences for dilution.")
+
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", original.strip()) if p.strip()]
+    if not paragraphs:
+        paragraphs = [original.strip()]
+    block_count = max(1, min(3, len(sentences), len(paragraphs)))
+    base, extra = divmod(len(sentences), block_count)
+    blocks: list[str] = []
+    cursor = 0
+    for index in range(block_count):
+        size = base + (1 if index < extra else 0)
+        blocks.append(" ".join(sentences[cursor : cursor + size]))
+        cursor += size
+
+    positions = [
+        min(len(paragraphs) - 1, int(index * len(paragraphs) / block_count))
+        for index in range(block_count)
+    ]
+    pieces: list[str] = []
+    block_index = 0
+    for index, paragraph in enumerate(paragraphs):
+        pieces.append(paragraph)
+        if block_index < block_count and positions[block_index] == index:
+            pieces.append(blocks[block_index])
+            block_index += 1
+    while block_index < block_count:
+        pieces.append(blocks[block_index])
+        block_index += 1
+
+    text = "\n\n".join(pieces)
+    total = len(WORD_RE.findall(text))
+    human_fraction = 100.0 * inserted_words / total if total else 0.0
+    return text, inserted_words, human_fraction
 
 
 def load_wordnet():
@@ -326,46 +424,134 @@ def load_wordnet():
     return wordnet
 
 
+# Function words are not meaning-bearing, and WordNet's rare senses for them
+# (e.g. "through" -> "done") produce nonsense substitutions, so they are skipped.
+_FUNCTION_WORDS = {
+    "about", "above", "across", "after", "again", "against", "along", "also",
+    "although", "among", "and", "another", "any", "around", "because", "before",
+    "behind", "below", "beneath", "beside", "between", "both", "but", "by",
+    "during", "each", "either", "else", "even", "ever", "every", "for", "from",
+    "further", "here", "hers", "herself", "himself", "however", "into", "its",
+    "itself", "just", "like", "many", "may", "might", "more", "most", "much",
+    "must", "near", "neither", "never", "not", "now", "off", "once", "only",
+    "onto", "other", "otherwise", "our", "ours", "ourselves", "out", "over",
+    "own", "per", "perhaps", "quite", "rather", "same", "shall", "should",
+    "since", "some", "still", "such", "than", "that", "their", "theirs",
+    "them", "themselves", "then", "there", "these", "they", "this", "those",
+    "though", "through", "thus", "till", "too", "toward", "towards", "under",
+    "until", "upon", "very", "via", "was", "were", "what", "when", "where",
+    "whether", "which", "while", "who", "whom", "whose", "why", "will", "with",
+    "within", "without", "would", "yet", "you", "your", "yours", "yourself",
+}
+
+
+def _dominant_pos(wordnet, word: str) -> str | None:
+    synsets = wordnet.synsets(word)
+    if not synsets:
+        return None
+    counts: dict[str, int] = {}
+    for synset in synsets:
+        counts[synset.pos()] = counts.get(synset.pos(), 0) + 1
+    return max(counts, key=counts.get)
+
+
+def _candidate_lemmas(wordnet, base: str, pos: str) -> list[str]:
+    lemmas: set[str] = set()
+    for synset in wordnet.synsets(base, pos=pos):
+        for lemma in synset.lemmas():
+            name = lemma.name().replace("_", " ")
+            if " " in name or not name.isalpha() or len(name) < 3:
+                continue
+            if name.lower() != base.lower():
+                lemmas.add(name.lower())
+    return sorted(lemmas)
+
+
+def _suffix_of(surface: str, base: str) -> str | None:
+    """Which inflection ``surface`` carries relative to its lemma ``base``."""
+    if surface == base:
+        return ""
+    if surface == base + "es" or surface == base + "s":
+        return "s"
+    if base.endswith("y") and surface == base[:-1] + "ies":
+        return "s"
+    if surface == base + "ing" or (base.endswith("e") and surface == base[:-1] + "ing"):
+        return "ing"
+    if surface == base + base[-1] + "ing":
+        return "ing"
+    if surface == base + "ed" or surface == base + "d":
+        return "ed"
+    if surface == base + base[-1] + "ed":
+        return "ed"
+    return None
+
+
+def _needs_doubling(word: str) -> bool:
+    if len(word) < 3:
+        return False
+    first, middle, last = word[-3], word[-2], word[-1]
+    return last not in "aeiouwxy" and middle in "aeiou" and first not in "aeiou"
+
+
+def _inflect(lemma: str, suffix: str) -> str:
+    if suffix == "":
+        return lemma
+    if suffix == "ing":
+        if lemma.endswith("e"):
+            return lemma[:-1] + "ing"
+        if _needs_doubling(lemma):
+            return lemma + lemma[-1] + "ing"
+        return lemma + "ing"
+    if suffix == "ed":
+        if lemma.endswith("e"):
+            return lemma + "d"
+        if _needs_doubling(lemma):
+            return lemma + lemma[-1] + "ed"
+        return lemma + "ed"
+    if suffix == "s":
+        if lemma.endswith(("s", "x", "z", "ch", "sh")):
+            return lemma + "es"
+        if lemma.endswith("y") and len(lemma) > 1 and lemma[-2] not in "aeiou":
+            return lemma[:-1] + "ies"
+        return lemma + "s"
+    return lemma
+
+
 def wordnet_substitute(original: str, percentage: int, seed: int) -> tuple[str, int]:
     wordnet = load_wordnet()
 
     spans = list(WORD_RE.finditer(original))
-    eligible: list[tuple[int, str]] = []
+    eligible: list[tuple[int, str, str, str, str]] = []
     for index, match in enumerate(spans):
         source = match.group()
         if not source.isalpha() or len(source) < 4:
             continue
-        candidates = {
-            lemma.name().replace("_", " ")
-            for synset in wordnet.synsets(source.lower())
-            for lemma in synset.lemmas()
-            if lemma.name().isalpha()
-            and lemma.name().lower() != source.lower()
-            and " " not in lemma.name()
-        }
-        candidates = {candidate for candidate in candidates if len(candidate) > 2}
-        if candidates:
-            eligible.append((index, source))
+        if source.lower() in _FUNCTION_WORDS:
+            continue
+        pos = _dominant_pos(wordnet, source.lower())
+        if pos is None:
+            continue
+        base = wordnet.morphy(source.lower(), pos=pos) or source.lower()
+        suffix = _suffix_of(source.lower(), base)
+        if suffix is None:
+            continue
+        if not _candidate_lemmas(wordnet, base, pos):
+            continue
+        eligible.append((index, source, base, pos, suffix))
 
     if not eligible:
         raise RuntimeError("No words in this text have usable WordNet synonyms.")
     target = max(1, round(len(spans) * percentage / 100))
     selected = random.Random(seed).sample(eligible, min(target, len(eligible)))
+
     replacements: dict[int, str] = {}
-    for index, source in selected:
-        candidates = sorted(
-            {
-                lemma.name().replace("_", " ")
-                for synset in wordnet.synsets(source.lower())
-                for lemma in synset.lemmas()
-                if lemma.name().isalpha()
-                and lemma.name().lower() != source.lower()
-                and len(lemma.name()) > 2
-            }
-        )
+    for index, source, base, pos, suffix in selected:
+        candidates = _candidate_lemmas(wordnet, base, pos)
         if not candidates:
             continue
-        replacement = random.Random(seed + index).choice(candidates)
+        replacement = _inflect(random.Random(seed + index).choice(candidates), suffix)
+        if replacement.lower() == source.lower():
+            continue
         if source[0].isupper():
             replacement = replacement.capitalize()
         replacements[index] = replacement
@@ -388,28 +574,51 @@ def load_paraphraser(model_name: str, device: torch.device):
     return tokenizer, model
 
 
+_THINK_BLOCK_RE = re.compile(r"<think\b[^>]*>.*?</think\s*>", re.DOTALL | re.IGNORECASE)
+_THINK_TAG_RE = re.compile(r"</?think\b[^>]*>", re.IGNORECASE)
+
+
+def strip_thinking(text: str) -> str:
+    """Remove Qwen3 thinking traces (and any stray tags) from a generation."""
+    text = _THINK_BLOCK_RE.sub("", text)
+    text = _THINK_TAG_RE.sub("", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
 def paraphrase_span(text: str, tokenizer, model, device: torch.device) -> str:
     prompt = (
         "Rewrite the passage in different wording while preserving its meaning and "
         "language. Return only the rewritten passage, without an introduction.\n\n"
-        f"Passage:\n{text}\n/no_think"
+        f"Passage:\n{text}"
     )
-    inputs = tokenizer.apply_chat_template(
-        [{"role": "user", "content": prompt}],
-        tokenize=True,
-        add_generation_prompt=True,
-        return_tensors="pt",
-    ).to(device)
+    messages = [{"role": "user", "content": prompt}]
+    try:
+        inputs = tokenizer.apply_chat_template(
+            messages,
+            tokenize=True,
+            add_generation_prompt=True,
+            return_tensors="pt",
+            enable_thinking=False,
+        ).to(device)
+    except TypeError:
+        # older chat templates do not accept the flag; strip the trace afterwards
+        inputs = tokenizer.apply_chat_template(
+            messages,
+            tokenize=True,
+            add_generation_prompt=True,
+            return_tensors="pt",
+        ).to(device)
     with torch.inference_mode():
         output = model.generate(
             **inputs,
             do_sample=False,
             max_new_tokens=max(48, len(WORD_RE.findall(text)) * 3),
         )
-    return tokenizer.decode(
+    decoded = tokenizer.decode(
         output[0, inputs["input_ids"].shape[-1] :],
         skip_special_tokens=True,
-    ).strip()
+    )
+    return strip_thinking(decoded)
 
 
 def load_translator(model_name: str, device: torch.device):
@@ -459,9 +668,20 @@ def command_attack(args: argparse.Namespace) -> None:
         for percentage in magnitudes:
             seed = SEED + int(text_id[:3]) * 100 + percentage
             if "dilution" in attacks:
-                changed, target = dilution_attack(original, human_passages, percentage, seed)
+                changed, inserted_words, human_fraction = dilution_attack(
+                    original, human_passages, percentage, seed
+                )
                 attack_records.append(
-                    output_attack(root, text_id, "dilution", percentage, original, changed, target)
+                    output_attack(
+                        root,
+                        text_id,
+                        "dilution",
+                        percentage,
+                        original,
+                        changed,
+                        inserted_words,
+                        actual_changed_pct=human_fraction,
+                    )
                 )
             if "word_substitution" in attacks:
                 changed, target = wordnet_substitute(original, percentage, seed)

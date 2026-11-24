@@ -1,0 +1,9 @@
+Probability is useful in everyday decisions because it helps us make informed choices by quantifying uncertainty. In a world full of unpredictable events—such as weather, traffic, or financial outcomes—probability allows us to assess the likelihood of different outcomes and weigh risks and rewards accordingly.
+
+For example:
+- **Weather forecasting**: When deciding whether to carry an umbrella, we use probability to estimate the chance of rain, helping us plan our day more effectively.
+- **Health decisions**: Understanding the probability of getting a disease based on symptoms or risk factors helps people decide whether to get tested or take preventive actions.
+- **Financial planning**: When investing, probability helps assess the likelihood of returns or losses, enabling more rational decisions rather than relying on guesswork.
+- **Daily choices**: Whether to take a shortcut during traffic or to trust a friend’s word, probability helps us evaluate how likely certain outcomes are, reducing the impact of bad decisions due to uncertainty.
+
+By incorporating probability, we can avoid being overly optimistic or pessimistic, and instead base our decisions on reasonable expectations. This leads to better outcomes, reduced stress, and more effective problem-solving in

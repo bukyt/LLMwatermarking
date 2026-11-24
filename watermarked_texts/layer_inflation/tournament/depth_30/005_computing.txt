@@ -1,0 +1,9 @@
+A compiler transforms **source code** (written in a high-level programming language like C, Java, or Python) into a **machine-executable program** (a series of instructions that a computer’s CPU can directly run). This process involves several well-defined stages that work together to translate human-readable code into low-level, binary machine code.
+
+Here’s a step-by-step explanation of how a compiler turns source code into a program:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The compiler reads the source code character by character.
+- It breaks the code into **tokens** — meaningful units like keywords (`if`,

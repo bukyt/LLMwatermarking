@@ -1,6 +1,13 @@
-Encouraging student curiosity is essential for fostering lifelong learning and engagement in education. Teachers can nurture curiosity through a variety of intentional and interactive strategies. Here are several effective ways:
+Encouraging student curiosity is essential for fostering lifelong learning and engagement in education.
+Teachers can nurture curiosity through a variety of intentional and interactive strategies. Here are several effective ways:
 
-1. **Ask open questions** Instead of asking yes or no questions, ask questions that invite exploration and multiple perspectives. For example, "What do you think could happen if we tried this differently?" or "How would you conceive a solution to this problem?" Open questions stimulate critical thinking and invite students to study and discover answers on their own. and mistakes are seen as part of the learning process. When students feel safe to take intellectual risks and explore ideas without fear of judgment, curiosity naturally flourishes.
+1. **Ask open questions** Instead of asking yes or no questions,
+    ask questions that invite exploration and multiple perspectives.
+    For example, "What do you think could happen if we tried this differently?"
+    or "How would you conceive a solution to this problem?"
+    Open questions stimulate critical thinking and invite students to study and discover answers on their own.
+    and mistakes are seen as part of the learning process.
+    When students feel safe to take intellectual risks and explore ideas without fear of judgment, curiosity naturally flourishes.
 
 3. **Incorporate Inquiry-Based Learning**  
    Design lessons around real-world problems or questions that students can

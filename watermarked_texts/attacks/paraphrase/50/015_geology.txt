@@ -1,8 +1,9 @@
-Tectonic plates create <think>
+Tectonic plates create The primary formation of mountain ranges occurs through the process of **plate collision** and **convergence**. Here is a detailed explanation of how this process unfolds:
 
-</think>
+1. **Movement of Tectonic Plates**:  
+   The Earth's lithosphere, which is the rigid outer layer, is composed of large, moving segments known as tectonic plates. These plates float on the more fluid asthenosphere and move as a result of convection currents within the mantle.
 
-Tectonic plates, which form the rigid outer layer of the Earth, are constantly in motion. These plates float on the more fluid asthenosphere and move as a result of convection currents in the mantle. The process of plate collision and convergence is the primary mechanism by which mountain ranges are formed. Plate Boundaries**:  
+2. **Convergent** Plate Boundaries**:  
    Mountain ranges form at **convergent boundaries**, where two tectonic plates move toward each other. There are three main types of convergence:
 
    - **Oceanic-continental convergence**:  

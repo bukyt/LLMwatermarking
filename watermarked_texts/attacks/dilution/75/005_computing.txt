@@ -1,2 +1,14 @@
-Lettering sword and shield mount for a list of men and woman serving in the Forces St Andrews Croydon 1943 and groups them into meaningful units such as keywords, identifiers, operators, and punctuation.
+A compiler transforms source code (written in a high-level programming language like Python, C, or Java) into machine code (a set of instructions that a computer's CPU can directly execute). This process involves several key stages. Here's a step-by-step explanation of how a compiler works:
+
+Paul d 'Albert de Luynes (April 5, 1756) – Cardinal-Priest of S. Tommaso in Parione; archbishop of Sens Observing their burdensome prosodic effect, the poet Matthew Arnold remarked, " these three lines by themselves take up nearly as much time as a whole book of the Iliad. " Many of the poem's clauses carry over into the following line; these enjambments emphasize Ulysses ' restlessness and dissatisfaction.
+
+---
+
+The Catechism states that the embryo " must be treated from conception as a person ". The Latin original of as is tamquam, meaning " like " or " just as ". " Although the Church has not determined officially when human life actually begins, it has taken the course of maintaining that human life is present from the moment of conception or fertilization "; respect for life at all stages, even potential life, is generally the context of church documents. The arsenal was listed in the National Register of Historic Places in 1970.
+
+### 1. **Lexical Analysis (Scanning)**
+- The source code is broken down into **tokens**.
+- A **lexer** (or scanner) reads the characters and groups them into meaningful units such as keywords, identifiers, operators, and punctuation.
 - Example: The code `int x = 5;` becomes tokens
+
+Due to its association with the Camden Expedition of 1864, the arsenal may be included in the Camden Expedition Sites National Historic Landmark designated in 1994. In molecular biology, cadmium is used to block voltage-dependent calcium channels from fluxing calcium ions, as well as in hypoxia research to stimulate proteasome-dependent degradation of Hif-1α. Fitwatch (formed in early 2007) campaign against FITs by actively obstructing their operations, and by passively opposing their operations by photographing units (a form of sousveillance). The gold dollar continued to be produced in the late 1850s, though mintages declined from the figures of two million or more each year between 1850 and 1854.

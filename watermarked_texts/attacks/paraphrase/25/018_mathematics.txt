@@ -4,13 +4,9 @@ For example:
 
 - **Weather Forecasting**: When deciding whether to carry an umbrella, you might use probability to determine the chance of rain. A 70% chance of rain makes it more reasonable to bring an umbrella than a 10% chance.
   
-- **<think>
+- **Health Decisions: When assessing whether to receive a vaccine, one can utilize probability to gauge the probability of contracting a disease relative to the risk of side effects.
 
-</think>
-
-Health Decisions: When assessing whether to receive a vaccine, one can apply probability to gauge the probability of contracting a disease compared to the risk of adverse effects.
-
-- Financial Planning: Investors utilize probability to evaluate the risk associated with stocks or real estate, aiding them in making informed decisions about their investment strategies. to allocate their money between safe and risky options.
+- Financial Planning: Investors employ probability to evaluate the risk associated with stocks or real estate, aiding them in making decisions regarding their investment strategies. to allocate their money between safe and risky options.
 
 - **Daily Risks**: When choosing between two routes to work, you might consider the probability of traffic jams or accidents to pick the safer or more efficient option.
 

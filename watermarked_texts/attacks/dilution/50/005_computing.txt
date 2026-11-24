@@ -1,2 +1,14 @@
-A compiler transforms source code (written in a high-level programming language like Python, C, or Java) into machine code (a set of instructions that Clearmountain was said to have been one of the first recording engineers to hang tissue paper over the tweeters of the NS 10 to tame the over bright treble Covering the tweeters with tissue paper was said to produce treble deficient mixes them into meaningful units such as keywords, identifiers, operators, and punctuation.
+A compiler transforms source code (written in a high-level programming language like Python, C, or Java) into machine code (a set of instructions that a computer's CPU can directly execute). This process involves several key stages. Here's a step-by-step explanation of how a compiler works:
+
+Lettering, sword, and shield; mount for a list of men and woman serving in the Forces, St. The Land Forces must, independently or together with other Romanian military branches, conduct operations and defensive or offensive battles, for capture, or destruction of the invading enemy, being part of national, or multinational military structures.
+
+---
+
+" Dennis Ross and the peace process: subordinating Palestinian rights to Israeli ' needs ' ", Institute for Palestine Studies, 2007; ISBN 0-88728-308-X
+
+### 1. **Lexical Analysis (Scanning)**
+- The source code is broken down into **tokens**.
+- A **lexer** (or scanner) reads the characters and groups them into meaningful units such as keywords, identifiers, operators, and punctuation.
 - Example: The code `int x = 5;` becomes tokens
+
+In the 2011 Census, the City of Sarnia had a population of 72,366, an increase of 1.3% from the 2006 Census.

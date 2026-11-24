@@ -1,11 +1,7 @@
-Inflation affects household purchasing power by reducing the amount of goods and services that <think>
+Inflation affects household purchasing power by reducing the amount of goods and services that A specific amount of money can acquire more goods and services over time.
 
-</think>
+Here’s how this operates:
 
-A specific amount of money can acquire more goods and services over time.
+1. **Definition of Purchasing Power**: Purchasing power denotes the worth of a currency measured by the number of goods and services that one unit of money can purchase. As inflation increases, the overall price level of goods and services rises, resulting in each unit of currency purchasing less.
 
-Here’s how this process occurs:
-
-1. **Concept of Buying Power**: Buying power denotes the worth of a currency measured by the number of goods and services that one monetary unit can purchase. As inflation increases, the overall cost of goods and services rises, resulting in each unit of currency purchasing fewer items.
-
-2. **Decline in Real Earnings**: If a family's income increases at a slower pace than the rate of inflation, the actual purchasing power of their income diminishes. inflation, their real income—what they can actually afford to spend—decreases.
+2. **Degradation of Real Income**: If a family's income increases at a slower pace than inflation, their real income—what they can actually afford to spend—decreases.

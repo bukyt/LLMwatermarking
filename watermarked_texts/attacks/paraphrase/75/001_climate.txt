@@ -1,9 +1,5 @@
-Urban trees play a vital <think>
-
-</think>
-
-Trees contribute to mitigating the impacts of heat waves through multiple essential mechanisms:
+Urban trees play a vital Trees contribute to mitigating the impacts of heat waves through multiple key mechanisms:
 
 1. **Shading**: Tree canopies offer direct shade by blocking sunlight from reaching the ground and structures. This reduces surface and air temperatures in urban settings, particularly on sidewalks, parking lots, and rooftops that tend to absorb and store heat.
 
-2. **Evapotranspiration**: Trees release water vapor into the air through their leaves, which cools the surrounding environment. This process helps lower local temperatures and improves air quality by increasing humidity. into the atmosphere through a process called evapotranspiration. As water evaporates from leaves
+2. **Evapotranspiration**: Trees release water vapor into the atmosphere through a process called evapotranspiration. As water evaporates from leaves

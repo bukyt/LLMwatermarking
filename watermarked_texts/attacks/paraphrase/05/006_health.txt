@@ -2,8 +2,4 @@ Sleep is critically important for memory and learning because it plays a vital r
 
 1. **Memory Consolidation**: During sleep, especially during slow-wave sleep (SWS) and rapid eye movement (REM) sleep, the brain processes and strengthens memories. This process, known as synaptic consolidation, involves stabilizing neural connections that were activated during learning. Information is transferred from short-term to long-term storage, making it more durable and accessible.
 
-2. **Synaptic Homeostasis**: Sleep <think>
-
-</think>
-
-assists in maintaining the level of synaptic connections. During wakefulness, synapses become stronger through
+2. **Synaptic Homeostasis**: Sleep assists in controlling the intensity of synaptic connections. During wakefulness, synapses become stronger through

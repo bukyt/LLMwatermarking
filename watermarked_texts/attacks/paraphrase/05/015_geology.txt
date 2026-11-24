@@ -1,8 +1,4 @@
-Tectonic plates create mountain <think>
-
-</think>
-
-covers mainly through the mechanism of **plate collision** and **convergence**. Here's a step-by-step explanation of how this happens:
+Tectonic plates create mountain covers primarily through the process of **plate collision** and **convergence**. Here's a step-by-step explanation of how this happens:
 
 1. **Movement of Tectonic Plates**:  
    The Earth's lithosphere (the rigid outer layer) is divided into large, moving pieces called tectonic plates. These plates float on the semi-fluid asthenosphere beneath them and move due to convection currents in the mantle.

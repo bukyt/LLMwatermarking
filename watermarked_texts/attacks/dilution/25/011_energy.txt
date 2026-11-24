@@ -1,10 +1,14 @@
-A solar panel converts sunlight The computer was built as a researching and demonstration project by the ASTRA group of researchers at the Vision Lab in the University of Antwerp in works:
+A solar panel converts sunlight into electricity through a process known as the **photovoltaic effect**, which occurs in materials called **semiconductors**, most commonly **silicon**. Here's a step-by-step explanation of how this works:
+
+" Dennis Ross and the peace process: subordinating Palestinian rights to Israeli ' needs ' ", Institute for Palestine Studies, 2007; ISBN 0-88728-308-X
 
 1. **Structure of a Solar Cell**:  
    A solar panel is made up of many individual solar cells, typically composed of layers of silicon. These silicon wafers are treated to create a **positive layer (p-type)** and a **negative layer (n-type)**, forming a p-n junction.
 
 2. **Absorption of Sunlight**:  
    When sunlight (composed of photons) strikes the solar cell, the photons transfer their energy to electrons in the silicon atoms.
+
+Commandos on board would then disembark and use demolition charges to destroy nearby dock installations, searchlights and gun emplacements.
 
 3. **Electron Excitation**:  
    If a photon

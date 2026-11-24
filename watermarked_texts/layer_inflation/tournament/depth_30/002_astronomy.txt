@@ -1,0 +1,5 @@
+Astronomers detect exoplanets—planets orbiting distant stars—using several key methods. The most common and effective techniques include:
+
+1. **Transit Method**  
+   When a planet passes in front of its host star (from our viewpoint), it blocks a small portion of the star's light. This causes a slight, periodic dip in the star’s brightness. By monitoring the star’s light curve over time, astronomers can detect these dips and infer:
+  

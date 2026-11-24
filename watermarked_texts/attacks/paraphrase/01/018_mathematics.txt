@@ -1,8 +1,4 @@
-Probability is useful in everyday decisions because it helps us make informed, rational <think>
-
-</think>
-
-options provided quantifying uncertainty. In a world full of unpredictable events—such as weather, traffic, health outcomes, or financial risks—probability allows us to assess the likelihood of different outcomes and weigh the potential benefits and risks.
+Probability is useful in everyday decisions because it helps us make informed, rational options presented quantifying uncertainty. In a world full of unpredictable events—such as weather, traffic, health outcomes, or financial risks—probability allows us to assess the likelihood of different outcomes and weigh the potential benefits and risks.
 
 For example:
 

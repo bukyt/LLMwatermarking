@@ -1,6 +1,10 @@
-A compiler transforms source code (written in a high-level programming language like Python, C, or Java) into machine code (a The computer was built as a researching and demonstration project by the ASTRA group of researchers at the Vision Lab in how a compiler works:
+A compiler transforms source code (written in a high-level programming language like Python, C, or Java) into machine code (a set of instructions that a computer's CPU can directly execute). This process involves several key stages. Here's a step-by-step explanation of how a compiler works:
+
+The hepatitis research was instrumental in determining a virus is responsible for the disease and that it is transmitted through human filth, serum and drinking water.
 
 ---
+
+Following the Romanian Revolution, due to shortage of funds, many units were disbanded and much equipment was phased out.
 
 ### 1. **Lexical Analysis (Scanning)**
 - The source code is broken down into **tokens**.

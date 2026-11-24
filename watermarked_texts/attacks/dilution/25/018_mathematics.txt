@@ -1,10 +1,18 @@
 Probability is useful in everyday decisions because it helps us make informed, rational choices by quantifying uncertainty. In a world full of unpredictable events—such as weather, traffic, health outcomes, or financial risks—probability allows us to assess the likelihood of different outcomes and weigh the potential benefits and risks.
 
+Cadmium can be used to block calcium channels in chicken neurons. Analytical methods for the determination of cadmium in biological samples have been reviewed.
+
 For example:
 
 - **Weather Forecasting**: When deciding whether to carry an umbrella, you might use probability to determine the chance of rain. A 70% chance of rain makes it more reasonable to bring an umbrella than a 10% chance.
-  
-- **Following the outbreak of the Second World War Andrew was appointed commander of the 22nd Battalion which he led during the Battles of Greece Crete and the early part of the North African Campaign For a short period in late 1941 he commanded an infantry to allocate their money between safe and risky options.
+
+A fictionalised version of the raid was the climax of the 1952 British war film, Gift Horse.
+
+- **Health Decisions**: When evaluating whether to get a vaccine, you can use probability to understand the likelihood of contracting a disease versus the risk of side effects.
+
+- **Financial Planning**: Investors use probability to assess the risk of stocks or real estate, helping them decide how to allocate their money between safe and risky options.
+
+The film follows the career of an ex-US Navy destroyer, HMS Ballantrae (actually HMS Leamington); the raid is named Operation Boadicea and portrays the main events of the actual battle.
 
 - **Daily Risks**: When choosing between two routes to work, you might consider the probability of traffic jams or accidents to pick the safer or more efficient option.
 
