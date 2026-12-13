@@ -1,0 +1,696 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{placeins}
+\pgfplotsset{compat=1.18}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+%==============================================================
+
+\begin{document}
+
+\title{Statistical Watermarking of LLM-Generated Text: A Reproducible Evaluation and Robustness Analysis}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Joonas Tiitson}
+\IEEEauthorblockA{\textit{Software Engineering} \\
+\textit{University of Tartu}\\
+Tartu, Estonia \\
+jtiitson@ut.ee}
+}
+
+\maketitle
+
+\begin{abstract}
+Detectors that try to spot AI-written text after the fact have proved unreliable, so watermarking the text while it is generated is a more promising way to trace where it came from. This study tests the public SynthID-Text watermark on an open-weight model (Qwen3-4B-Instruct-2507) and asks one main question: how often is a watermarked text still detected after it has been edited? Twenty watermarked texts of about 400 tokens are generated and attacked with back-translation, paraphrasing, word substitution, mixing in human-written text (dilution) and layer inflation. With the detector set so that only 1\% of unwatermarked texts are wrongly flagged, 70\% of the unedited watermarked texts are detected. Detection needs length: it is 0\% at 50 tokens, 40\% at 200 and about two thirds at 300--400, and never reaches 90\%. When half of the words are targeted, detection falls to 50\% after back-translation, 40\% after paraphrasing and 0\% after word substitution. Word substitution is the strongest attack but also damages the text most, while paraphrasing and back-translation keep the meaning almost intact. Layer inflation weakens the simple mean-score detector but never removes the watermark completely, and does not affect a detector that keeps the original 30 layers. With 20 texts, one model and public keys, the results show trends rather than exact rates.
+\end{abstract}
+
+\begin{IEEEkeywords}
+LLM watermarking, text provenance, SynthID-Text, hypothesis testing, robustness, paraphrase attacks
+\end{IEEEkeywords}
+
+%==============================================================
+\section{Introduction}
+Large language models (LLMs) can produce text that is difficult to distinguish from human writing. This creates concerns about misinformation, misuse in education, and contamination of training data for subsequent models \cite{Li2025Adaptive, Li2025Framework}. Two approaches to identifying machine-generated text are post-hoc detection and ad-hoc detection.
+
+Post-hoc detectors infer whether text is machine-generated from statistical signatures or from patterns learned using labeled examples as opposed to ad-hoc (generation-time) solutions—such as watermarking or retrieval-based logging—that require proactive intervention or cross-organizational infrastructure at the point of generation \cite{Zhao2025SoK}. As model output quality improves, incidental differences between generated and human-written text become harder to rely on, and detectors can perform inconsistently on outputs from newer models \cite{Li2025Framework, Zhao2025SoK}. OpenAI reported that its text classifier correctly identified 26\% of AI-written texts in an English challenge set and incorrectly labeled 9\% of human-written texts as AI-written; it was discontinued in July 2023 because of its low accuracy \cite{OpenAI2023Classifier}. This example illustrates the limitations of relying on post-hoc classification alone.
+
+Watermarking takes a proactive approach by modifying token selection during generation so that the output contains a signal that can be tested later. In key-based statistical schemes, a verifier uses the secret key and a statistical test to assess whether text was watermarked \cite{Li2025Framework}.
+
+The practical value of a watermark depends on whether its signal remains detectable after text is edited. Han et al. evaluate Google's SynthID-Text under meaning-preserving transformations including paraphrasing, synonym substitution, copy-paste rearrangement, and back-translation. They report sharp drops in detection accuracy, including under light paraphrasing and translation \cite{Han2025SynGuard}. These findings motivate empirical evaluation of watermark detection under realistic edits, alongside detection power and text-quality cost.
+
+\textbf{Scope note}
+Anthropic announced that future Claude models will use text watermarking and states that its chosen method is the technique introduced in Google DeepMind's SynthID-Text paper \cite{Anthropic2026Watermark}. This work evaluates the published SynthID-Text method, rather than Anthropic's production deployment, to study watermarking behavior and resilience to adversarial edits.
+The contributions of this paper are:
+\begin{itemize}
+    \item A reproducible pipeline around the public SynthID-Text research configuration and Bayesian detector on an open-weight model, plus a custom closed-form tournament sampler for the layer-depth sweep.
+    \item An empirical evaluation of detection power against text length and of the text-preservation cost of each transformation.
+    \item A taxonomy and measurement of transformations that degrade detection, with defences discussed.
+\end{itemize}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:background} presents background and related work. Section~\ref{sec:method} describes the research methodology. Section~\ref{sec:impl} details the implementation. Section~\ref{sec:attacks} analyzes robustness and attacks. Section~\ref{sec:discussion} discusses implications, and Section~\ref{sec:conclusion} concludes the paper.
+
+%==============================================================
+\section{Background and Related Work}
+\label{sec:background}
+
+\subsection{LLM Generation and Tokenisation}
+\label{subsec:llm_generation}
+
+Large language models (LLMs) generate text by processing it as a sequence of tokens. A token may represent a word, part of a word, punctuation mark, or another text unit. The complete set of tokens supported by a model forms its vocabulary $\mathcal{W}$. Vocabulary sizes vary across models; for example, OPT-1.3B uses a vocabulary of 50,272 tokens, while GPT-2 uses 50,257 tokens \cite{Li2025Framework}.
+
+Let $X=(w_1,w_2,\ldots,w_N)\in\mathcal{W}^N$ denote a generated token sequence of length $N$. During autoregressive generation, the model selects each token $w_t$ according to a next-token prediction (NTP) distribution conditioned on the preceding context \cite{Li2025Framework}:
+\begin{equation}
+    P_t(w)
+    =
+    P(w_t=w\mid w_{1:(t-1)}, C),
+    \qquad w\in\mathcal{W},
+    \label{eq:baseline_ntp}
+\end{equation}
+where $C$ is the prompt. In other words, $P_t$ gives every possible next token a probability, based on everything written so far. Its shape depends on the model and context, and on generation settings such as temperature, top-$k$ and top-$p$ \cite{kirchenbauer2023watermark, dathathri2024scalable}.
+
+Watermarking adds one extra step to this process: when the next token is chosen, some tokens are slightly preferred over others in a way that a detector can later notice statistically \cite{huang2023towards, kirchenbauer2023watermark, dathathri2024scalable}.
+
+\subsection{Statistical Watermarking Mechanisms}
+\label{subsec:watermarking_mechanisms}
+
+Statistical watermarking changes how tokens are chosen so that the text carries a hidden signal, while trying to keep its quality and meaning \cite{huang2023towards, dathathri2024scalable}. There is no visible marker: anyone holding the secret key can check for the signal, but readers see ordinary text \cite{dathathri2024scalable}.
+
+\subsubsection{General Mechanism}
+
+Let $\mathcal{K}$ denote a secret key shared between the watermarking system and its authorized verifier. At generation step $t$, the watermarking mechanism uses the preceding context, the key, and a scheme-specific procedure to influence the selection of $w_t$. The resulting watermarked sampling distribution is denoted by
+\begin{equation}
+    P_{t,\mathcal{K}}(w)
+    =
+    P(w_t=w\mid w_{1:(t-1)},C,\mathcal{K}).
+    \label{eq:watermarked_ntp}
+\end{equation}
+
+The precise relationship between $P_t$ and $P_{t,\mathcal{K}}$ depends on the watermarking scheme. Some methods explicitly favour selected subsets of the vocabulary, while others use key-derived random variables to alter token selection or construct a tournament among candidate tokens \cite{dathathri2024scalable, kirchenbauer2023watermark}. In all cases the key nudges the output slightly, so that the text ends up statistically linked to the key.
+
+\subsubsection{Families of Statistical Watermarks}
+
+Several families of schemes illustrate different ways to introduce and detect this signal:
+
+\begin{itemize}
+    \item \textbf{Green-list and red-list schemes}
+    These methods partition the vocabulary into subsets using a key-dependent procedure and favour tokens belonging to a designated green list. The resulting token-selection bias provides a signal that can be tested statistically \cite{kirchenbauer2023watermark}.
+
+    \item \textbf{Gumbel-max and distribution-preserving schemes}
+    These methods use key-dependent random variables to influence sampling. Under the appropriate construction, the output of a distribution preserving scheme would have the same relative probability of choosing each token as the original unwatermarked model \cite{Sander2026TextSeal}.
+
+    \item \textbf{Tournament sampling}
+    SynthID-Text samples $2^m$ candidate tokens from the model distribution and runs an $m$-layer knockout tournament in which the candidate with the higher key-derived $g$-value advances. Detection uses either a Mean Score (average $g$-value) or a Bayesian Score (posterior likelihood ratio) \cite{Omidi2026Synth, dathathri2024scalable}. Details are given in Section~\ref{subsubsec:synthid_detection}.
+
+    \item \textbf{Semantic and hybrid schemes}
+    These methods seek to distribute the watermark signal across lexical or semantic features, or combine multiple signal types, with the aim of improving robustness to text transformations \cite{Han2025SynGuard, Zhang2025CurveMark}.
+\end{itemize}
+
+The families differ in how they build the signal and balance quality against robustness, so a result for one scheme does not automatically carry over to another.
+
+\subsection{Statistical Detection and Hypothesis Testing}
+\label{subsec:statistical_detection}
+
+\subsubsection{Hypothesis Testing Framework}
+
+Verification of a statistical watermark can be framed as a hypothesis-testing problem \cite{Li2025Framework, huang2023towards, kirchenbauer2023watermark, dathathri2024scalable}. Given an observed token sequence $X=(w_1,w_2,\ldots,w_N)$ and a secret key $\mathcal{K}$, the detector tests two competing hypotheses:
+\begin{align}
+    H_0 &: \text{$X$ was generated without the watermark mechanism},\\
+    H_1 &: \text{$X$ was generated using the watermark mechanism and key $\mathcal{K}$}.
+\end{align}
+Importantly, these hypotheses test whether a specific watermark is present, rather than proving whether text was written by a human or an unwatermarked language model.
+
+To weigh the evidence for $H_1$, a detector calculates a cumulative score across the text:
+\begin{equation}
+    T(X;\mathcal{K})
+    =
+    \sum_{t=1}^{N}
+    s(w_t,w_{1:(t-1)},\mathcal{K}),
+    \label{eq:test_statistic}
+\end{equation}
+where $s(\cdot)$ is a scheme-specific scoring function that measures how closely each token aligns with the secret key $\mathcal{K}$.
+
+Under $H_0$ (unwatermarked text), tokens have no intentional alignment with the key, so random positive and negative token scores cancel each other out over a long enough sequence. Under $H_1$ (watermarked text), the generation process systematically favors key-aligned tokens, pushing $T(X;\mathcal{K})$ noticeably higher. By comparing the observed score against the expected baseline distribution under $H_0$, the detector computes a $z$-score and corresponding $p$-value, which represents the probability of seeing such a high score purely by chance. If the score exceeds a chosen threshold—meaning the $p$-value falls below a target significance level $\alpha$—the detector rejects $H_0$ and flags the text as watermarked.
+
+Because statistical decisions are probabilistic, detector performance is evaluated using three related metrics:
+\begin{itemize}
+    \item \textbf{False Positive Rate (FPR):} The probability of incorrectly flagging unwatermarked text as watermarked (rejecting $H_0$ when it is true), which is bounded by the chosen threshold $\alpha$.
+    \item \textbf{False Negative Rate (FNR):} The probability of missing an actual watermark (failing to reject $H_0$ when $H_1$ is true).
+    \item \textbf{Detection rate (power, TPR):} The share of watermarked texts that are correctly flagged ($1 - \text{FNR}$). This is the main quantity in this paper.
+\end{itemize}
+In practice, choosing a detection threshold involves balancing these trade-offs, especially on shorter texts where random fluctuations can make $z$-score approximations less reliable \cite{Fernandez2023ThreeBricks}.
+
+
+\subsubsection{Detection for SynthID-Text Tournament Sampling}
+\label{subsubsec:synthid_detection}
+
+SynthID-Text \cite{dathathri2024scalable} embeds its watermark through \emph{tournament sampling}, in contrast to the green-list bias of \cite{kirchenbauer2023watermark} and the Gumbel-max construction of \cite{Aaronson2023}. At each generation step $t$, the model computes a secret seed $r_t$ from the previous $H$ tokens and the secret key $\mathcal{K}$. Across $m$ tournament layers, a pseudorandom function uses this seed to assign a random $g$-value, $g_\ell(v, r_t)$, to every candidate token $v$. To select the next word without distorting text quality, the model draws $2^m$ candidate tokens from its normal probability distribution and runs a knockout tournament: in each layer $\ell$, candidates are paired up and the one with the higher $g$-value advances, until a single winning token is emitted \cite{dathathri2024scalable, Omidi2026Synth}. Because the candidates are originally sampled from the model's true distribution, this process preserves overall text quality while subtly biasing token choices toward higher key-dependent $g$-values.
+
+At detection time, SynthID-Text fits directly into the general hypothesis-testing framework of Equation~\eqref{eq:test_statistic}. Each token's score is simply the sum of its $g$-values across all $m$ tournament layers:
+\begin{equation}
+    s(w_t,w_{1:(t-1)},\mathcal{K}) = \sum_{\ell=1}^{m} g_\ell(w_t,r_t).
+    \label{eq:synthid_score}
+\end{equation}
+Averaging this total score across all $N$ tokens and $m$ layers yields the detector's \emph{mean score}, $\mathrm{MS}(X) = T(X;\mathcal{K})/(mN)$. For standard $g$-values drawn between $0$ and $1$, unwatermarked text ($H_0$) produces random winners whose mean score hovers around $0.5$, whereas watermarked text ($H_1$) consistently selects tournament winners with higher $g$-values, pushing the mean score noticeably above $0.5$. One practical caveat is that identical $H$-token context windows produce identical seeds and $g$-values; to prevent repeated phrases from artificially inflating the score, SynthID-Text masks repeated context windows during detection \cite{dathathri2024scalable}.
+
+
+\paragraph{Signal strength and model uncertainty}
+The strength of the SynthID watermark depends directly on how uncertain the language model is when choosing the next token \cite{dathathri2024scalable, Omidi2026Synth}. It is captured through the \emph{collision probability}—the chance that two random draws from the model's candidate distribution pick the exact same token \cite{dathathri2024scalable}. When the model is uncertain and many different tokens are plausible, the tournament pairs distinct words, allowing the higher $g$-value to win and embed a strong signal. Conversely, when the next word is highly predictable (low entropy, such as completing a common phrase), the tournament repeatedly pairs identical copies of the same word against itself, so no watermark signal can be embedded.
+
+\paragraph{Mean score versus Bayesian score}
+SynthID-Text offers two ways to aggregate token scores at detection time \cite{dathathri2024scalable}:
+\begin{itemize}
+    \item \textbf{Mean score:} Treats every token and tournament layer equally by taking a simple average of all $g$-values. While fast and parameter-free, it dilutes the watermark signal with uninformative, low-entropy tokens where no real tournament choice occurred.
+    \item \textbf{Bayesian score:} Uses a lightweight model trained on labeled watermarked and unwatermarked examples to estimate how informative each token and layer is \cite{dathathri2024scalable}. By weighting high-uncertainty tokens more heavily than predictable ones, the Bayesian detector acts as an approximate likelihood-ratio test and achieves noticeably stronger detection power than a plain average.
+\end{itemize}
+
+
+\subsubsection{Detection in Mixed Documents}
+
+The preceding hypothesis-testing formulation considers a document as a single unit. In practice, a document may combine watermarked text with human-written material, unwatermarked model output, or content from different sources. A global statistic can obscure the watermark signal when only a portion of the document is watermarked.
+
+Li et al.\ \cite{Li2025Adaptive} address this setting by sliding a window over a document and computing a randomization-test $p$-value for each window against the key. Windows containing watermarked spans can produce small $p$-values, whereas windows without the signal are expected to follow the corresponding null behaviour.
+
+On Llama-3-8B and Mistral-7B this finds inserted or substituted unwatermarked spans better than an unweighted baseline, but it was tested on other watermark types and not against paraphrasing \cite{Li2025Adaptive}.
+
+
+\subsection{Entropy and Watermark Capacity}
+\label{subsec:info_theory}
+
+A central design objective in statistical watermarking is to make the watermark detectable while preserving the quality of the generated text \cite{huang2023towards, dathathri2024scalable}. The baseline next-token distribution constrains how much signal can be introduced. Its conditional entropy is
+\begin{equation}
+    H(P_t)
+    =
+    -\sum_{w\in\mathcal{W}}P_t(w)\log P_t(w).
+    \label{eq:next_token_entropy}
+\end{equation}
+
+When the distribution has low entropy, probability mass is concentrated on a small number of likely tokens. There is consequently less freedom to alter token selection while preserving the baseline distribution or maintaining similar output quality. In the limiting case of a deterministic next-token distribution, a watermark that relies on changing the selected token has little or no freedom to encode an additional signal without changing the output.
+
+When the distribution has higher entropy, more tokens have non-negligible probability, potentially providing more flexibility for introducing a detectable signal. However, high entropy alone does not guarantee a strong watermark: achievable detectability also depends on the scheme, scoring rule, sequence length, and constraints on distributional distortion.
+
+This relationship creates a fundamental trade-off between signal strength and generation quality. Under constrained distortion, the available watermarking capacity can diminish in low-entropy contexts, motivating entropy-aware design and evaluation \cite{huang2023towards, Zhang2025CurveMark}.
+
+\subsection{Threat Model and Known Weaknesses}
+\label{subsec:threat_model}
+
+\subsubsection{Adversarial Objective}
+
+A statistical watermark must be evaluated not only on unmodified outputs but also on texts that have undergone transformations after generation. These transformations may include paraphrasing, back-translation, word substitution, insertion of unwatermarked content, or other semantic-preserving edits \cite{Han2025SynGuard, Zhao2025SoK, krishna2024paraphrasing}.
+
+Let $X$ be a watermarked sequence and let $\mathcal{A}$ denote an adversary that produces a modified sequence
+\begin{equation}
+    \widetilde{X}=\mathcal{A}(X).
+\end{equation}
+The adversary aims to reduce the detector's evidence for the watermark while keeping the meaning of the original text sufficiently intact. One idealized formulation is
+\begin{equation}
+    \mathcal{A}(X)
+    =
+    \arg\min_{\widetilde{X}\in\mathcal{W}^{*}}
+    T(\widetilde{X};\mathcal{K})
+    \quad
+    \text{subject to}
+    \quad
+    d_{\mathrm{sem}}(X,\widetilde{X})\leq\tau,
+    \label{eq:adversarial_objective}
+\end{equation}
+where $d_{\mathrm{sem}}$ is a semantic distance metric and $\tau>0$ is the allowed semantic deviation. Possible metrics include $1-\mathrm{BERTScore}$ or cosine distance between text embeddings \cite{Han2025SynGuard, krishna2024paraphrasing}.
+
+This is an idealized goal; a real attacker usually has no key and cannot optimize the score directly. In practice an attack succeeds when the text is no longer flagged but still says the same thing.
+
+\subsubsection{Fragility Under Semantic-Preserving Rewriting}
+
+Many statistical watermarks rely on relationships between token choices, preceding context, and key-dependent randomness. For a scheme in which pseudorandom values depend on a context window of length $h$, changing a token can change the context used in subsequent computations. If a context-dependent function is denoted by $g_\ell$, a modification may produce
+\begin{equation}
+    g_\ell(\widetilde{w}_{t-h:t-1},
+    w_{\mathrm{candidate}},\mathcal{K})
+    \neq
+    g_\ell(w_{t-h:t-1},
+    w_{\mathrm{candidate}},\mathcal{K}).
+    \label{eq:context_hash_sensitivity}
+\end{equation}
+
+So one edited word can also spoil the scores of the next few tokens. Han et al.\ \cite{Han2025SynGuard} show that rewriting with GPT-4o or Claude 3.5 Sonnet, and repeated back-translation, reduce SynthID-Text detection while keeping the text readable; how much depends on the rewriter, text length and threshold \cite{Han2025SynGuard, krishna2024paraphrasing}.
+
+\subsubsection{Layer Inflation and Score Degradation}
+\label{subsubsec:layer_inflation}
+
+The number of tournament layers $m$ directly controls how much watermark signal a detector can recover. Omidi et al.\ \cite{Omidi2026Synth} identify a structural vulnerability called \emph{layer inflation}: under the mean-score detector, adding extra tournament layers can actively degrade detection and narrow the gap between watermarked and unwatermarked text.
+
+\paragraph{Mechanism}
+In a knockout tournament, each round filters out weaker candidates and shrinks the pool of unique words \cite{dathathri2024scalable}. Because candidate diversity drops at every step, early tournament layers compare distinct words and embed a strong watermark signal, whereas deeper layers increasingly pit identical copies of the same surviving word against each other. Once all remaining candidates are identical, the final selection no longer reflects any real tournament competition—the extra layers merely generate random, uninformative $g$-values.
+
+Omidi et al.\ \cite{Omidi2026Synth} show that constructing these redundant extra layers impacts the two detectors differently:
+\begin{itemize}
+    \item \textbf{Mean score:} Detection power rises at first, peaks once the candidate pool collapses to a single repeated word, and then steadily decays as more layers are added. Because the mean score weights every layer equally, the extra layers inject pure random noise without adding any new signal, eventually drowning out the watermark until detection drops back toward random guessing.
+    \item \textbf{Bayesian score:} Detection power plateaus rather than degrading. Because the Bayesian detector learns how informative each layer is, it recognizes that deeper, saturated layers carry zero signal and assigns them zero weight instead of letting them dilute the score.
+\end{itemize}
+
+
+\paragraph{Practical consequence}
+With the mean score, deeper tournaments need longer texts to be detected; Omidi et al.\ report that some configurations need more than 500 tokens \cite{Omidi2026Synth}, which rules out short texts such as chat replies or social-media posts.
+
+\subsubsection{Copy-Paste Dilution and Mixed Attribution}
+
+Watermarked text is often edited or combined with material from other sources. A document may contain human-written passages, unwatermarked model output, or text generated using a different watermarking scheme. When a detector aggregates evidence across the entire document, unwatermarked spans can dilute the contribution of watermarked spans \cite{Li2025Adaptive, Sander2026TextSeal}.
+
+The more unwatermarked text is mixed in, the more the document looks unwatermarked. Localized detectors such as TextSeal test parts of the document separately to counter this, at extra cost \cite{Li2025Adaptive, Sander2026TextSeal}.
+
+\subsection{Research Gap}
+\label{subsec:gap}
+
+Existing work has established several approaches to statistical text watermarking and studied their theory, detection performance and robustness \cite{Li2025Framework, huang2023towards, dathathri2024scalable}. SynthID-Text uses tournament sampling, in which candidates drawn from the language model compete according to pseudorandom watermark scores \cite{dathathri2024scalable}. Reproducing and experimentally probing such a system is difficult when the production model and implementation are not public, which limits direct study of the trade-offs between watermark strength, generation quality and robustness to attacks.
+
+This work addresses the gap with an open-weight language model (Qwen3-4B-Instruct-2507), using the public SynthID-Text configuration and detector for the main experiments and a custom closed-form, log-space tournament sampler for the layer-depth sweep. Both give direct access to the sampling and scoring steps. The goal is not an exact reproduction of Google's or Anthropic's production systems, but a reproducible testbed that shows how a SynthID-like tournament watermark behaves in an open-weight setting, and under which modifications its detection degrades.
+
+The focus is on the detection rate: how often a watermarked text is still caught, depending on its length and on how it has been edited.
+
+%==============================================================
+\section{Research Methodology}
+\label{sec:method}
+
+\subsection{Research Design}
+\label{subsec:design}
+The study builds a complete watermarking pipeline and then tries to break it. (1) Text is generated with Qwen3-4B-Instruct-2507 using the SynthID-Text tournament sampler and its public research key, and checked with the matching public detector. (2) The watermarked texts are edited in five ways: (i) back-translation through French, (ii) dilution, i.e.\ mixing in human-written WikiText passages, (iii) paraphrasing with a smaller LLM (Qwen3-1.7B), (iv) replacing words with WordNet synonyms, and (v) layer inflation, where the tournament depth is raised from 30 to up to 180 layers. For each edit, the number of watermarked texts that are still detected is measured. The key and detector stay the same throughout, so any change comes from the edit alone.
+
+\subsection{Research Questions}
+\label{subsec:rq}
+\begin{itemize}
+    \item \textbf{RQ1:} How long does a text need to be for the watermark to be detected?
+    \item \textbf{RQ2:} How much of the original wording and meaning does each edit keep?
+    \item \textbf{RQ3:} Which edits lower the detection rate, and by how much?
+\end{itemize}
+
+\subsection{Experimental Setup}
+\label{subsec:setup}
+\begin{itemize}
+    \item \textbf{Models:} Qwen3-4B-Instruct-2507 generates the watermarked text; Qwen3-1.7B is the paraphraser. Both are public Hugging Face checkpoints, not fine-tuned.
+    \item \textbf{Watermark:} SynthID-Text tournament sampling with the public 30-layer research configuration (four-token context). Detection uses the matching public Bayesian detector \url{xlr8harder/synthid-qwen3-4b-instruct-2507-detectors} (subfolder \url{same-model-matched/key-a/model}).
+    \item \textbf{Texts:} 20 explanation prompts, one per topic (climate, astronomy, history, biology, computing, health, economics, ocean, music, agriculture, energy, language, architecture, food, geology, education, transport, mathematics, materials, privacy), with one watermarked text of up to 400 tokens each. The average is 391 tokens (284 words); three texts stopped early at 294, 337 and 381 tokens. Sampling uses temperature $0.7$ and top-$k=100$, with a fixed seed per prompt.
+    \item \textbf{Unwatermarked texts:} 100 texts from the same model and prompts without the watermark, used to check how often the detector wrongly flags normal text.
+    \item \textbf{Edits:} back-translation (Helsinki-NLP Opus-MT, EN--FR--EN), dilution (WikiText-2), paraphrasing (Qwen3-1.7B) and word substitution (WordNet), each at 10, 25, 50 and 75\% of the words. Layer inflation uses fresh texts generated at 60, 90, 120, 150 and 180 layers. These come from an earlier, shorter pilot set (20 texts per depth, about 115 words each), not from the 400-token texts.
+    \item \textbf{Hardware/software:} Python 3.12, PyTorch 2.14.0, Transformers 4.57.3, NVIDIA RTX 3060 (12\,GB), model in fp16; main seed 2026.
+\end{itemize}
+
+\subsection{Metrics}
+\label{subsec:metrics}
+
+\textbf{Detection rate} The detector gives each text a score between 0 and 1 (its estimated probability that the text is watermarked). A text is flagged when the score is above a threshold. The threshold published with the detector for 400 tokens ($0.8836$) is used, chosen so that only 1\% of unwatermarked texts are wrongly flagged; on the 100 unwatermarked texts generated for this study exactly one was flagged, which matches. The \emph{detection rate} (true-positive rate, TPR) is the share of watermarked texts that are flagged. This is the main measure.
+
+With only 20 texts, the detection rate moves in steps of 5 points, and one or two texts can change it noticeably. It is therefore given with a 95\% confidence interval: the range in which the true rate most likely lies given the 20 texts. As a supporting measure, the \emph{AUC} is also reported: the chance that a randomly chosen watermarked text gets a higher score than a randomly chosen unwatermarked one. An AUC of 1 means the two are perfectly separated, and 0.5 means the detector is guessing. Unlike the detection rate, AUC does not depend on one threshold, so it also shows partial damage that has not yet pushed texts below the threshold.
+
+\textbf{Detection rate versus length} The same 20 texts are cut to their first 50, 100, 200, 300 and 400 tokens and the detection rate is measured at each length, using the published threshold for that length (at 300 tokens, where none is published, it is taken from the unwatermarked texts of this study). Texts shorter than the cut-off are left out, so 19 texts remain at 300 tokens and 17 at 400.
+
+\textbf{Dilution} Diluted documents are two to four times longer than the original, and longer documents get different scores even without a watermark. They are therefore compared with 100 unwatermarked documents that are mixed in the same way, and the threshold is set from those. Its detection rate is not directly comparable with the other edits.
+
+\textbf{Layer inflation} The public detector only works for the 30-layer setup, so for layer inflation the simpler \emph{mean $g$-value} is used: the average key score over all tokens and layers. It is $0.5$ for unwatermarked text, so anything above $0.5$ is the remaining watermark signal.
+
+\textbf{Text preservation} How close each edited text stays to the original is measured in two ways. (1) \emph{Semantic similarity} compares the meaning of the two texts with a sentence-embedding model \cite{reimers2020multilingual}; 1 means the same meaning, and two texts on different topics score about $0.24$. (2) \emph{5-gram retention} is the share of five-word sequences from the original that still appear unchanged. It matters for this watermark because a token only counts as evidence if it and the four tokens before it are untouched. No human judged the texts.
+
+\subsection{Threats to Validity}
+\label{subsec:threats}
+
+\textbf{Small sample} Each condition has 20 texts, so differences of one or two texts are noise, and the confidence intervals are wide. The results are therefore read as trends.
+
+\textbf{Setup} The study tests the public research key and detector on one small open model, not a production system. A real deployment would use a secret key and possibly a different model and detector, so the exact numbers will not transfer.
+
+\textbf{Attacks} Each edit uses one tool (one translator, one paraphraser, one synonym list, one text source for dilution), and none of them adapts to the detector. A determined attacker could do better. Requested edit strengths also differ from what the tools actually do, so the measured share of changed words is reported.
+
+\textbf{Layer inflation} It is tested on shorter pilot texts with the weaker mean $g$-value, so those results are exploratory.
+
+\textbf{Ethics} The keys are public, so this setup is not secure. A watermark score is evidence, not proof, and wrong flags have real costs.
+
+%==============================================================
+\section{System Design and Implementation}
+\label{sec:impl}
+
+\subsection{Architecture}
+\label{subsec:architecture}
+
+The pipeline has four stages: generation, watermarking, attack and detection.
+\begin{enumerate}
+    \item \textbf{Generation} The prompt is passed to Qwen3-4B-Instruct-2507, which produces a next-token distribution at every step.
+    \item \textbf{Watermarking} The tournament sampler hashes the previous $h$ tokens with the 30-key research table, computes the key-derived score $g$ for the candidates, and returns the survivor of the $m$-round tournament. The unwatermarked baseline uses the same model and decoding settings without this stage.
+    \item \textbf{Attack} The generated text is passed through one of the transformations in Section~\ref{sec:attacks}; each attack records the actual changed-word percentage.
+    \item \textbf{Detection} The public detector recomputes the $g$-values from the text and key, turns them into a score between 0 and 1, and flags the text if the score is above the 1\% FPR threshold.
+\end{enumerate}
+The implementation is split into \texttt{detection.py} (generation and detection), \texttt{robustness\_experiments.py} (attacks and scoring), \texttt{plot\_robustness.py} (analysis). All code, generated texts and scores are publicly available at \url{https://github.com/bukyt/LLMwatermarking} (see Appendix~\ref{app:code}). The same detector and key table are used for every attack, so the only thing that changes between conditions is the text.
+
+\subsection{Watermarked Sampling}
+\label{subsec:sampling}
+
+The sampler follows SynthID-Text's tournament sampling. At each generation step:
+\begin{enumerate}
+    \item The model produces a probability for every token in its vocabulary.
+    \item The previous $h$ tokens are hashed together with the public research key used in this study; the hash gives a random seed for this step.
+    \item A set of candidate tokens is drawn from the model's distribution and an $m$-round knockout tournament is run. In each round the candidates are paired, the token with the higher key-derived score $g$ advances, and ties are broken at random. The last token standing is the output.
+    \item The chosen token is appended, the context is extended, and the process repeats.
+\end{enumerate}
+Because the candidates are drawn from the model, the text stays fluent; the tournament only nudges each choice towards tokens that the key-derived scores happen to favour. The detector can recompute the same scores later because it has the key and the text.
+
+\subsection{Detection}
+\label{subsec:detection}
+
+The detector needs only the text and the key. For each token it recomputes the seed from the preceding $h$ tokens and then the same $g$-value for the token that was actually chosen. A watermarked token tends to have a high $g$-value, while an unwatermarked token's $g$-value is effectively random. Averaging these values over all tokens and layers gives the \emph{mean score}: it is about $0.5$ for unwatermarked text and above $0.5$ when the watermark is present.
+
+The main experiments use the stronger \emph{Bayesian score} from the public SynthID-Text detector, which weighs the same evidence by how informative each token is and returns a score between 0 and 1. A text is flagged when this score is above the 1\% FPR threshold (Section~\ref{subsec:metrics}). For layer inflation the mean score is used instead, because the Bayesian detector only works for 30 layers.
+
+\begin{table}[H]
+\caption{Main settings of the watermark and detector used in all experiments}
+\label{tab:params}
+\begin{center}
+\begin{tabular}{|l|c|p{4.2cm}|}
+\hline
+\textbf{Parameter} & \textbf{Value} & \textbf{Description} \\
+\hline
+Context window $h$ & 4 & Previous tokens hashed with the key \\
+\hline
+Tournament layers $m$ & 30 & Depth of the sampling tournament (60--180 in the layer-inflation sweep) \\
+\hline
+Score function & Bayesian & Public SynthID detector; mean $g$ for the depth sweep \\
+\hline
+Target FPR & 1\% & Decision threshold \\
+\hline
+Watermark key & 30 keys & Public research key table, not for production \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\section{Robustness and Attack Analysis}
+\label{sec:attacks}
+
+\subsection{Attack Taxonomy}
+The edits are grouped by how they interfere with the watermark signal:
+
+\begin{itemize}
+    \item \textbf{Paraphrasing:} rewrites the text with the same meaning but different tokens \cite{Han2025SynGuard, krishna2024paraphrasing}.
+    \item \textbf{Back-translation:} translates the text to another language and back \cite{Han2025SynGuard}.
+    \item \textbf{Dilution:} mixes in other text, so the watermarked part becomes a smaller share of the document \cite{Li2025Adaptive, Sander2026TextSeal}.
+    \item \textbf{Word substitution:} swaps individual words for synonyms, breaking the token contexts the key depends on.
+    \item \textbf{Layer inflation:} a weakness specific to SynthID-Text's mean score \cite{Omidi2026Synth}.
+\end{itemize}
+
+\subsection{Detection Rate versus Text Length}
+\label{subsec:rq1_results}
+Table~\ref{tab:rq1} and Figure~\ref{fig:rq1} show how the detection rate grows as the text gets longer. At 50 tokens no watermarked text is detected, at 100 tokens only one is, and at 200 tokens 40\% are. At 300 and 400 tokens about two thirds are detected (68\% and 65\%). The small dip at 400 is not real: fewer texts reach 400 tokens, and on the same 17 texts the result is 11/17 at both lengths. The three shorter texts are all detected at their full length, which is why the full set reaches 70\% (14/20). No length reaches 90\%. Most internet comments and social-media posts are shorter than 100 tokens, which is the range where almost nothing was detected.
+
+\begin{table}[H]
+\caption{How the detection rate grows with text length (same 20 texts cut to $N$ tokens)}
+\label{tab:rq1}
+\begin{center}
+\small
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Tokens} & \textbf{Detected} & \textbf{Detection rate [95\% CI]} & \textbf{AUC} \\
+\hline
+50 & 0/20 & 0\% [0, 16] & 0.69 \\
+\hline
+100 & 1/20 & 5\% [1, 24] & 0.82 \\
+\hline
+200 & 8/20 & 40\% [22, 61] & 0.89 \\
+\hline
+300 & 13/19 & 68\% [46, 85] & 0.94 \\
+\hline
+400 & 11/17 & 65\% [41, 83] & 0.97 \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Detection Rate after Editing}
+\label{subsec:attack_results}
+Figure~\ref{fig:attack-tpr-sweep} and Table~\ref{tab:attacks} show how many of the 20 watermarked texts are still detected after each edit. Without any edit, 70\% are detected.
+
+\begin{table}[H]
+\caption{How many watermarked texts are still detected after each edit, at 50\% and 75\% edit strength (20 texts each)}
+\label{tab:attacks}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|l|c|c|c|}
+\hline
+ & \multicolumn{2}{c|}{\textbf{Detection rate}} & \textbf{AUC} \\
+\textbf{Edit} & \textbf{50\% edit} & \textbf{75\% edit} & \textbf{50\% / 75\%} \\
+\hline
+None & \multicolumn{2}{c|}{70\% {\scriptsize [48--86]}} & 0.97 \\
+\hline
+Back-translation & 50\% {\scriptsize [30--70]} & 25\% {\scriptsize [11--47]} & 0.94 / 0.94 \\
+Paraphrase & 40\% {\scriptsize [22--61]} & 25\% {\scriptsize [11--47]} & 0.91 / 0.91 \\
+Word substitution & \phantom{0}0\% {\scriptsize [0--16]} & \phantom{0}0\% {\scriptsize [0--16]} & 0.49 / 0.51 \\
+Dilution$^{*}$ & 75\% {\scriptsize [53--89]} & 40\% {\scriptsize [22--61]} & 0.94 / 0.88 \\
+\hline
+\end{tabular}
+
+\vspace{2pt}
+{\scriptsize Brackets: 95\% confidence interval. $^{*}$Dilution is compared with mixed unwatermarked documents of the same length and uses its own threshold.\par}
+\end{table}
+
+Word substitution is by far the strongest edit: detection falls to 40\% when 10\% of the words are targeted, 10\% at 25\%, and 0\% from 50\% on. Its AUC drops to about 0.5, which means the detector can no longer tell these texts apart from unwatermarked ones at all. Paraphrasing and back-translation act more slowly: at 50\% strength, 40\% and 50\% of the texts are still detected, and at 75\% both fall to 25\%. Their AUC stays above 0.9, so the watermark is weakened but still partly there. The difference between paraphrasing and back-translation is too small to separate with 20 texts, while word substitution lowers the scores clearly more than either.
+
+Dilution behaves differently. It leaves the watermarked text untouched and adds human text around it. Measured against similarly mixed unwatermarked documents, 75\% of diluted texts are still detected when half of the document is human text, and 40\% when three quarters is. Because dilution uses its own threshold, these numbers should not be compared directly with the other edits.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{figures/attack_tpr_sweep.png}
+\caption{How the detection rate falls as each edit gets stronger (20 texts per point)}
+\label{fig:attack-tpr-sweep}
+\end{figure}
+
+\subsection{How Much Text Each Edit Changes}
+Table~\ref{tab:attack-cost} sets the detection rate next to how much of the text each edit keeps. Paraphrasing and back-translation keep the meaning almost intact (semantic similarity 0.98 and 0.97) and about 60\% of the original five-word sequences, yet still remove a large share of detections. Word substitution removes every detection, but it replaces nearly half the words, keeps only 2.6\% of the five-word sequences and visibly changes the meaning (0.86). Dilution keeps the watermarked text almost entirely (96\% of five-word sequences) but doubles the document with off-topic text. The dilution used here simply inserts unrelated sentences; a careful, on-topic manual dilution would likely work better, but this was not tested.
+
+\begin{table}[H]
+\caption{How much of the original text each edit keeps at 50\% strength, next to its detection rate}
+\label{tab:attack-cost}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Edit} & \textbf{Words} & \textbf{Meaning} & \textbf{5-grams} & \textbf{Detection} \\
+ & \textbf{changed} & \textbf{kept} & \textbf{kept} & \textbf{rate} \\
+\hline
+None & 0\% & 1.00 & 100\% & 70\% \\
+\hline
+Back-translation & 22\% & 0.97 & 60\% & 50\% \\
+\hline
+Paraphrase & 15\% & 0.98 & 64\% & 40\% \\
+\hline
+Word substitution & 48\% & 0.86 & 3\% & 0\% \\
+\hline
+Dilution & 0\%\textsuperscript{*} & 0.72 & 96\% & 75\% \\
+\hline
+\multicolumn{5}{|l|}{\footnotesize \textsuperscript{*}Adds text instead: the document becomes about twice as long} \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Layer Inflation}
+For this experiment a custom tournament sampler was written, because the public one cannot run hundreds of layers. With $2^m$ candidates it would be far too slow, so an exact shortcut is used: one tournament layer updates each token's probability as $q(v)\leftarrow q(v)\big(1-G_\ell+g_\ell(v)\big)$, where $G_\ell=\sum_v q(v)g_\ell(v)$. Computed in log space, this stays stable at any depth.
+
+Table~\ref{tab:layer-attack} and Figure~\ref{fig:layer-sweep} show the result. When each text is checked with the same number of layers it was generated with, the watermark signal (how far the mean $g$-value is above $0.5$) shrinks steadily as layers are added, down to 14\% of its 30-layer size at 180 layers. This matches Omidi et al.\ \cite{Omidi2026Synth}: the extra layers add mostly random values that water down the average. The signal never disappears completely, as the mean stays above $0.5$ at every depth, but at 150 and 180 layers it is too small to tell apart from zero with 20 texts.
+
+When the same deeper texts are checked with the original 30-layer detector instead, the signal does not shrink at all (last column). So layer inflation only hurts a deployment that itself uses many layers; it is not a way for an outsider to hide a 30-layer watermark.
+
+\begin{table}[H]
+\caption{How layer inflation changes the watermark signal (20 short pilot texts per depth)}
+\label{tab:layer-attack}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Layers} & \textbf{Mean $g$} & \textbf{Signal left} & \textbf{Mean $g$ with} \\
+ & \textbf{(same layers)} & & \textbf{30-layer detector} \\
+\hline
+30 & 0.5085 & 100\% & 0.5085 \\
+\hline
+60 & 0.5047 & 55\% & 0.5108 \\
+\hline
+90 & 0.5040 & 47\% & 0.5107 \\
+\hline
+120 & 0.5026 & 30\% & 0.5107 \\
+\hline
+150 & 0.5015 & 18\% & 0.5107 \\
+\hline
+180 & 0.5012 & 14\% & 0.5106 \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+Layer inflation barely changes the text (Figure~\ref{fig:layer-preservation}): compared with the 30-layer text from the same prompt, semantic similarity stays at 0.95 and about two thirds of the five-word sequences are kept. From 90 layers on, the sampler mostly produces the same text every time. Two unrelated unwatermarked samples from the same prompt are far less alike (0.90 similarity, 15\% of five-word sequences), so the drop in signal comes from how the score is averaged, not from changes to the text.
+
+\subsection{Why the Attacks Work}
+\label{subsec:why_attacks}
+
+The watermark lives in the exact tokens, not in the meaning. A token only counts as evidence if it and the four tokens before it are unchanged. If each token is changed with probability $p$, the share of tokens that still count is roughly $(1-p)^5$: about 59\% at $p=0.1$, 24\% at $p=0.25$ and only 3\% at $p=0.5$. Each edit therefore destroys evidence for the next few tokens too, which is why even moderate editing removes many detections.
+
+This explains the ranking. Word substitution spreads its changes evenly across the text, so almost no five-token window survives. Paraphrasing and back-translation change fewer words than requested (Qwen3-1.7B rewrites only about 16\% of the words even when asked for 75\%) and leave longer runs intact. Dilution changes no watermarked tokens at all; it only lowers the overall score by adding unwatermarked text, which a detector that checks parts of the document separately could undo \cite{Li2025Adaptive, Sander2026TextSeal}.
+
+\paragraph{Defences}
+The results point to watermarks that do not depend on exact tokens: embedding the signal in the meaning, as in SynGuard \cite{Han2025SynGuard}; concentrating it where the model has real choice \cite{Zhang2025CurveMark}; detecting it locally rather than over the whole document \cite{Sander2026TextSeal}; and using the Bayesian score, which ignores uninformative layers \cite{Omidi2026Synth}.
+
+%==============================================================
+\section{Discussion and Future Directions}
+\label{sec:discussion}
+\paragraph{Answers to the research questions}
+\emph{RQ1: how long must a text be?} With a 1\% false-alarm rate, the watermark is almost never detected below 100 tokens, is detected 40\% of the time at 200 tokens and about two thirds of the time at 300--400 tokens. It never reaches 90\% in this setup, so short texts cannot be checked reliably.
+
+\emph{RQ2: how much text does each edit keep?} Paraphrasing and back-translation keep the meaning almost unchanged, word substitution noticeably changes it, and the dilution used here keeps the watermarked text but buries it in off-topic material. Layer inflation hardly changes the text at all. The quality of the watermarked text itself was not measured.
+
+\emph{RQ3: which edits lower detection?} All of them, to different degrees. Detection falls from 70\% to 0\% with word substitution, to 40--50\% with paraphrasing and back-translation at 50\% strength, and to 25\% for both at 75\%. Dilution leaves 40\% detected when three quarters of the document is human text. Layer inflation weakens only a detector that uses the same large number of layers.
+
+\paragraph{Short texts}
+This length limit matters in practice. Internet comments, forum replies, product reviews and social-media posts are usually only a few dozen tokens long, which is exactly where almost nothing was detected. This is also where AI text can be produced cheaply and in bulk, for example to flood a discussion with fake opinions or reviews. A watermark of this kind therefore gives little protection where mass-produced, unreliable content is most likely to appear. One comment cannot be checked on its own; at best, many comments suspected to come from the same source could be checked together.
+
+\paragraph{Trade-offs}
+An attacker trades text quality for lower detection. Word substitution removes the watermark but damages the meaning; paraphrasing removes a good share of detections while keeping the meaning, so it is the most practical attack on ordinary prose. It is harder to use on text whose exact form matters, such as poems, legal clauses or code.
+
+\paragraph{Deployment}
+The numbers in this study come from a public key, a small open model and 400-token texts. A real deployment would use a secret key and larger models. What likely carries over is that short texts carry little evidence, and that everyday operations like translation and rewriting already weaken the watermark, so detectors should be tested against them.
+
+\paragraph{Ethics}
+A watermark score is evidence of where a text came from, not proof. It only tests for one specific watermark and says nothing about other models or human writers. Wrong flags and missed detections both have real costs, especially in education, so a detection result should support a human decision rather than replace it.
+
+\paragraph{Future work}
+Natural next steps are watermarks that survive rewriting \cite{Han2025SynGuard}, local detection for mixed documents \cite{Li2025Adaptive, Sander2026TextSeal}, larger models and longer texts with more than 20 texts per condition, and a shared attack benchmark so studies can be compared.
+
+%==============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+This study tested the public SynthID-Text watermark on an open-weight model and measured how often watermarked texts are still detected after editing. With only 1\% of normal texts wrongly flagged, 70\% of unedited 400-token watermarked texts are detected, and detection drops sharply for shorter texts, so short content such as internet comments and posts, where AI text is easiest to mass-produce, cannot be reliably checked. Word substitution removes all detections at 50\% strength but damages the text; paraphrasing and back-translation keep the meaning and still cut detection to 40--50\%, and to 25\% at 75\%. Layer inflation weakens the mean-score detector at high depths but never removes the watermark and does not affect a 30-layer detector. With 20 texts per condition, one small model and public keys, these results show trends rather than exact rates.
+
+%==============================================================
+\begin{thebibliography}{00}
+
+% ---- Sources provided ----
+\bibitem{Li2025Framework}
+X. Li, F. Ruan, H. Wang, Q. Long, and W. J. Su, ``A statistical framework of watermarks for large language models: Pivot, detection efficiency and optimal rules,'' \textit{Annals of Statistics}, 2025. arXiv:2404.01245.
+
+\bibitem{Zhang2025CurveMark}
+Y. Zhang, X. Jiang, H. Sun, Y. Zhang, and D. Tong, ``CurveMark: Detecting AI-generated text via probabilistic curvature and dynamic semantic watermarking,'' \textit{Entropy}, vol. 27, no. 8, art. no. 784, 2025.
+
+\bibitem{Han2025SynGuard}
+X. Han, Q. Li, J. Ni, and M. Zulkernine, ``Robustness assessment and enhancement of text watermarking for Google's SynthID,'' in \textit{Proc. IEEE Int. Conf. Trust, Security and Privacy in Computing and Communications (TrustCom)}, 2025. arXiv:2508.20228.
+
+\bibitem{Li2025Adaptive}
+X. Li, X. Liu, and G. Li, ``Adaptive testing for segmenting watermarked texts from language models,'' \textit{Stat}, 2025.
+
+\bibitem{Sander2026TextSeal}
+T. Sander et al., ``TextSeal: A localized LLM watermark for provenance and distillation protection,'' arXiv:2605.12456, 2026.
+
+\bibitem{Omidi2026Synth}
+R. Omidi, Y. Dong, and B. Wang, ``On Google's SynthID-Text LLM watermarking system: Theoretical analysis and empirical validation,'' arXiv:2603.03410, 2026.
+
+\bibitem{Zhao2025SoK}
+X. Zhao, S. Gunn, M. Christ, J. Fairoze, A. Fabrega, N. Carlini, S. Garg, S. Hong, M. Nasr, F. Tram{\`e}r, S. Jha, L. Li, Y.-X. Wang, and D. Song, ``{SoK}: Watermarking for {AI}-generated content,'' in \textit{Proc. IEEE Symposium on Security and Privacy (S\&P)}, 2025.
+
+\bibitem{OpenAI2023Classifier}
+OpenAI, ``New {AI} classifier for indicating {AI}-written text,'' OpenAI Blog, Jan. 31, 2023, updated Jul. 20, 2023. [Online]. Available: https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/
+
+\bibitem{Anthropic2026Watermark}
+Anthropic, ``How {C}laude's text watermark works,'' \textit{Anthropic News}, Aug. 14, 2026. [Online]. Available: \url{https://www.anthropic.com/news/claude-text-watermark}
+
+\bibitem{kirchenbauer2023watermark}
+J. Kirchenbauer, J. Geiping, Y. Wen, J. Katz, I. Miers, and T. Goldstein, ``A watermark for large language models,'' arXiv:2301.10226, 2023.
+
+\bibitem{huang2023towards}
+B. Huang, H. Zhu, B. Zhu, K. Ramchandran, M. I. Jordan, J. D. Lee, and J. Jiao, ``Towards optimal statistical watermarking,'' arXiv:2312.07930, 2023.
+
+\bibitem{krishna2024paraphrasing}
+K. Krishna, Y. Song, M. Karpinska, J. Wieting, and M. Iyyer, ``Paraphrasing evades detectors of AI-generated text, but retrieval is an effective defense,'' in \textit{Advances in Neural Information Processing Systems}, vol. 36, 2024.
+
+\bibitem{dathathri2024scalable}
+S. Dathathri, A. See, S. Ghaisas, P.-S. Huang, R. McAdam, J. Welbl, V. Bachani, A. Kaskasoli, R. Stanforth, T. Matejovicova, et al., ``Scalable watermarking for identifying large language model outputs,'' \textit{Nature}, vol. 634, no. 8035, pp. 818--823, 2024.
+
+\bibitem{Fernandez2023ThreeBricks}
+P. Fernandez, A. Chaffin, K. Tit, V. Chappelier, and T. Furon, ``Three bricks to consolidate watermarks for large language models,'' in \textit{Proc. IEEE Int. Workshop on Information Forensics and Security (WIFS)}, 2023, pp. 1--6.
+ 
+\bibitem{Aaronson2023}
+S. Aaronson, ``Watermarking of large language models,'' lecture notes, 2023.
+
+\bibitem{reimers2020multilingual}
+N. Reimers and I. Gurevych, ``Making monolingual sentence embeddings multilingual using knowledge distillation,'' in \textit{Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)}, 2020, pp. 4512--4525.
+
+\end{thebibliography}
+
+\clearpage
+
+%==============================================================
+\appendices
+\section{Supplementary Figures}
+\label{app:figures}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{figures/rq1_tpr.png}
+\caption{How the detection rate grows with text length. Vertical bars show the 95\% confidence interval; the dashed line is a 90\% target, which is never reached}
+\label{fig:rq1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{figures/layer_inflation_tournament.png}
+\caption{How much of the watermark signal is left as tournament layers are added, when each text is checked with its own number of layers (30 layers = 100\%)}
+\label{fig:layer-sweep}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{figures/layer_preservation.png}
+\caption{How similar texts generated with more layers stay to the 30-layer text from the same prompt. From 90 layers on the sampler mostly repeats the same text, so those points are not independent}
+\label{fig:layer-preservation}
+\end{figure}
+\FloatBarrier
+
+\section{Code and Data Availability}
+\label{app:code}
+The full implementation, all watermarked, attacked and unwatermarked texts, the detector scores and the scripts that produce every table and figure in this paper are available at \url{https://github.com/bukyt/LLMwatermarking}. The repository's \texttt{README.md} describes its layout, the required models and the commands that reproduce the main results.
+
+\section{Terms Used}
+\label{app:abbreviations}
+\begin{table}[H]
+\centering
+\caption{Short explanations of the terms and abbreviations used in this paper}
+\begin{tabular}{|l|p{5.6cm}|}
+\hline
+\textbf{Term} & \textbf{Meaning} \\
+\hline
+\textbf{LLM} & Large language model. \\
+\hline
+\textbf{Token} & A word or piece of a word, the unit the model generates. \\
+\hline
+\textbf{FPR} & False positive rate: share of unwatermarked texts wrongly flagged. Fixed at 1\% in this study. \\
+\hline
+\textbf{TPR / detection rate} & True positive rate: share of watermarked texts that are flagged. \\
+\hline
+\textbf{95\% CI} & Confidence interval: the range in which the true value most likely lies, given the sample. \\
+\hline
+\textbf{AUC} & Chance that a watermarked text scores higher than an unwatermarked one; 1 = perfect, 0.5 = guessing. \\
+\hline
+\textbf{$g$-value} & Key-derived random score of a token; watermarked text tends to have higher values. \\
+\hline
+\textbf{Mean $g$-value} & Average $g$-value over a text; 0.5 means no watermark. \\
+\hline
+\textbf{5-gram} & A run of five consecutive words. \\
+\hline
+\textbf{SIR} & Semantic Invariant Robust watermark. \\
+\hline
+\end{tabular}
+\label{tab:abbreviations}
+\end{table}
+
+\end{document}

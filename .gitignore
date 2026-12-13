@@ -1,6 +1,8 @@
 __pycache__
 .env
 .venv
-final
 .idea
 .tmp
+.github
+final/papers
+final/research.zip
