@@ -1,0 +1,9 @@
+Astronomers use several techniques to detect planets orbiting distant stars, as planets are too faint and far away to be seen directly with current telescopes. Here are the main methods:
+
+1. **Transit Method**  
+   This method detects planets by observing the tiny dip in a star’s brightness when a planet passes in front of it (transits) from our viewpoint. As the planet blocks a small portion of the star’s light, the star’s brightness dims slightly. By measuring the depth and duration of the dip, astronomers can infer the planet’s size and orbital period.  
+   - **Advantages**: Provides information about the planet’s size and orbital period.  
+   - **Limitations**: Only works for planets whose orbits are aligned edge-on from Earth.  
+
+2. **Radial Velocity Method (Doppler Spectroscopy)**  
+   This technique detects planets by measuring the star’s slight wobble caused by the gravitational pull of an orbiting planet. As the star moves toward or away from Earth, the light from the star is shifted slightly in wavelength—blue-shifted when moving toward

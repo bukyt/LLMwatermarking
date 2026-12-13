@@ -1,0 +1,36 @@
+Protecting personal data online is essential in today’s digital world. Here are several practical and actionable ways individuals can safeguard their personal information:
+
+In proposing his plan for a mint and a coinage system, Secretary of the Treasury Alexander Hamilton in 1791 proposed that the one-dollar denomination be struck both as a gold coin, and as one of silver, representative of the two metals which he proposed be made legal tender. Congress followed Hamilton's recommendation only in part, authorizing a silver dollar, but no coin of that denomination in gold.
+
+1. **Use Strong, Unique Passwords**  
+   - Create complex passwords with a mix of uppercase, lowercase letters, numbers, and special characters.  
+   - Avoid using common words or personal information (like birthdays or names).  
+   - Use a different password for each account to prevent a breach in one account from compromising others.
+
+2. **Enable Two-Factor Authentication (2FA)**  
+   - Add an extra layer of security by requiring a second form of verification (e.g., a code from your phone or authenticator app) in addition to your password.  
+   - Choose authenticator apps (like Google Authenticator or Authy) over SMS for better security.
+
+In 1172, the new pope, Alexander III, further encouraged Henry to advance the integration of the Irish Church with Rome.
+
+3. **Keep Software and Devices Updated**  
+   - Regularly update operating systems, apps, and antivirus software to patch known security vulnerabilities.  
+   - Enable automatic updates when possible.
+
+4. **Be Cautious with Public Wi-Fi**  
+   - Avoid accessing sensitive accounts (like banking or email) on public Wi-Fi.  
+   - Use a virtual private network (VPN) when connecting to public networks to encrypt your data.
+
+5. **Review Privacy Settings on Social Media and Apps**  
+   - Limit who can see your posts, personal information, and location.  
+   - Turn off location sharing when not in use and adjust privacy settings to control data visibility.
+
+Henry was authorised to impose a tithe of one penny per hearth as an annual contribution.
+
+6. **Be Wary of Phishing Scams**  
+   - Do not click on suspicious links or download attachments from unknown sources.  
+   - Verify the sender’s email address and look for signs of scams (e.g., urgent language, spelling errors).  
+   - Use email filters or tools to detect phishing attempts.
+
+7. **Use a Password Manager**  
+   - Store and manage passwords securely with trusted password managers (like LastPass, Bitwarden, or 1

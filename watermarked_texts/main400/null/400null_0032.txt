@@ -1,0 +1,19 @@
+Building design plays a crucial role in improving energy efficiency by minimizing energy consumption for heating, cooling, lighting, and operations. Thoughtful design choices throughout the development process can significantly reduce a building’s environmental impact and lower operating costs. Here are several key ways building design enhances energy efficiency:
+
+1. **Passive Solar Design**  
+   Orienting buildings to maximize natural sunlight during winter months and minimize it in summer helps reduce heating and cooling loads. Features like large south-facing windows (in the Northern Hemisphere), thermal mass materials (e.g., concrete, brick), and overhangs that block summer sun contribute to passive solar heating and cooling.
+
+2. **High-Performance Envelope**  
+   The building envelope—walls, windows, roof, and foundation—acts as a barrier to heat loss or gain. Using energy-efficient insulation, air sealing, and high-performance glazing reduces thermal bridging and air leakage, maintaining indoor comfort while minimizing HVAC energy use.
+
+3. **Natural Ventilation and Daylighting**  
+   Designing for cross-ventilation and strategic window placement allows for natural airflow and daylight, reducing reliance on mechanical ventilation and artificial lighting. This not only cuts energy use but also improves occupant health and well-being.
+
+4. **Energy-Efficient Building Materials**  
+   Selecting materials with high thermal performance, low embodied energy, and sustainable sourcing contributes to long-term energy savings. For example, low-emissivity (low-E) windows and insulated glazing reduce heat transfer, while radiant barriers in roofs minimize heat gain.
+
+5. **Optimized Building Form and Site Integration**  
+   Compact, efficient building shapes reduce surface area exposed to the elements, minimizing heat loss. Integrating buildings with the site—such as using terrain, shade, or wind patterns—helps manage temperature naturally and reduces energy demand.
+
+6. **Smart Building Systems and Controls**  
+   Designing with integrated energy management systems (e.g., smart thermostats, motion sensors, daylight harvesting

@@ -1,0 +1,18 @@
+A compiler transforms human-readable source code (like C, C++, Java, or Python) into a machine-executable program through a series of well-defined stages. This process is not instantaneous—it involves multiple steps of analysis, translation, and optimization. Here's a step-by-step explanation of how a compiler works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+The compiler starts by reading the source code character by character and grouping them into meaningful units called **tokens**.
+
+- **Tokens** include keywords (like `if`, `for`), identifiers (like `x`, `myFunction`), operators (`+`, `==`), literals (like `42`, `"hello"`), and punctuation.
+- A **lexer** (or scanner) performs this task.
+- Example:  
+  `int x = 5;` → tokens: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+The tokens are then parsed to check if they follow the grammatical rules of the programming language.
+
+- A **

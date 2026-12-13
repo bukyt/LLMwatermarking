@@ -1,0 +1,22 @@
+A solar panel converts sunlight into electricity through a process called the **photovoltaic effect**, which occurs in special materials called **semiconductors**, most commonly silicon. Here's a step-by-step explanation of how this works:
+
+1. **Structure of a Solar Cell**:  
+   Each solar panel is made up of many individual solar cells. These cells are typically composed of layers of silicon, one doped with phosphorus (making it n-type, with extra electrons) and another doped with boron (making it p-type, with extra "holes" where electrons are missing).
+
+2. **Sunlight Hits the Panel**:  
+   When sunlight (made up of tiny particles called photons) strikes the solar cell, the photons transfer their energy to electrons in the silicon atoms.
+
+3. **Electrons Become Free**:  
+   The energy from the photons knocks electrons loose from their atoms in the silicon. This creates free electrons and corresponding "holes" (positive charges where electrons were).
+
+4. **Electric Field Directs the Flow**:  
+   The built-in electric field at the junction between the n-type and p-type silicon layers pushes the free electrons toward the n-side and the holes toward the p-side. This separation of charges creates a voltage difference across the cell.
+
+5. **Electric Current is Generated**:  
+   When the solar cell is connected to an external circuit (like a battery or an appliance), the free electrons flow through the circuit from the n-side to the p-side, creating an electric current. This current can be used to power devices or stored in batteries.
+
+6. **Multiple Cells Work Together**:  
+   A solar panel consists of many such cells connected in series and parallel. This combination increases the total voltage and current output, providing a usable amount of electricity.
+
+**In summary**:  
+Sunlight provides energy that frees electrons in semiconductor material. The built-in electric field guides these electrons to flow in a specific direction, generating direct current (DC) electricity. An inverter

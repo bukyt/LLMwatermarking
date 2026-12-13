@@ -1,0 +1,10 @@
+Tectonic plates create mountain ranges primarily through the process of **plate convergence**, where two plates move toward each other and collide. The specific way this happens depends on the types of plates involved, but the most common mechanisms are:
+
+### 1. **Orogeny – Collision of Continental Plates**
+When two **continental plates** collide, neither plate has a dense oceanic crust to subduct easily. Instead, the crusts crumple, fold, and thicken due to the immense pressure. This process is called **orogenesis** (mountain building).
+
+- **Example: The Himalayas**  
+  The Indian Plate is pushing northward into the Eurasian Plate. Since both are continental, neither subducts. Instead, the crust is compressed, folded, and uplifted, forming the massive Himalayan mountain range.
+
+### 2. **Subduction Zones – Oceanic Plate Collides with a Continental Plate**
+When an **oceanic plate** collides with a **continental plate**, the denser oceanic plate is forced beneath the lighter continental plate in a process called **subduction**

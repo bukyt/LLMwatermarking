@@ -1,0 +1,21 @@
+A solar panel converts sunlight into electricity through a process called the **photovoltaic effect**, which occurs in special materials known as **semiconductors**, most commonly **silicon**. Here's a step-by-step explanation of how this works:
+
+1. **Structure of a Solar Cell**:  
+   Each solar panel is made up of many individual solar cells. These cells are typically composed of layers of silicon, which is treated to create a positive (p-type) layer and a negative (n-type) layer. The boundary between these two layers is called the **p-n junction**.
+
+2. **Absorption of Sunlight**:  
+   When sunlight (which consists of photons, tiny packets of energy) strikes the solar cell, the photons are absorbed by the silicon atoms. If a photon has enough energy, it can knock an electron loose from its atom.
+
+3. **Creation of Electron-Hole Pairs**:  
+   When an electron is freed, it leaves behind a "hole" (a positive charge). This creates an **electron-hole pair**.
+
+4. **Electric Field at the P-N Junction**:  
+   The built-in electric field at the p-n junction pushes the freed electrons toward the n-type layer and the holes toward the p-type layer. This separation of charges creates a **voltage** (electrical potential difference).
+
+5. **Flow of Electricity**:  
+   When the solar cell is connected to an external circuit (like a battery or an appliance), the electrons flow from the n-type layer, through the circuit, and back to the p-type layer. This flow of electrons is **electric current**, which can be used to power devices or stored in batteries.
+
+6. **Generation of Direct Current (DC)**:  
+   The electricity generated is in the form of **direct current (DC)**. An inverter in most solar systems converts this DC into **alternating current (AC)**, which is the standard used in homes and businesses.
+
+In summary:

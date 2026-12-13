@@ -6,6 +6,7 @@ Typical workflow:
     python robustness_experiments.py score
     python robustness_experiments.py layers
     python robustness_experiments.py score-layers
+    python closeness_check.py            # semantic/lexical text preservation per attack
 
 The local paraphraser and translation models are downloaded from Hugging Face on
 first use. Wikipedia dilution passages are also downloaded and cached locally. The

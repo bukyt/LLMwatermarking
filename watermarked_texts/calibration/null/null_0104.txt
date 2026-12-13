@@ -1,0 +1,19 @@
+A compiler transforms human-readable source code into a machine-executable program through a series of well-defined stages. Here's a step-by-step explanation of how this process works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+The compiler starts by reading the source code character by character and grouping them into meaningful units called **tokens**.
+
+- **Tokens** include keywords (like `if`, `for`), identifiers (like `x`, `myFunction`), operators (`+`, `==`), punctuation (`;`, `{`), and literals (like numbers or strings).
+- A **lexer** (or scanner) performs this step.
+- Example:  
+  `int x = 5;` → tokens: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+The tokens are then analyzed to check if they follow the grammatical rules of the programming language.
+
+- A **parser** builds a **syntax tree** (also called an abstract syntax tree or AST), which represents the structure of the program.
+-

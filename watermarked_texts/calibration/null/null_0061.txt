@@ -1,0 +1,11 @@
+Astronomers detect exoplanets—planets orbiting distant stars—using several techniques, each with its own strengths and limitations. Here are the most common and effective methods:
+
+1. **Transit Method**  
+   This method detects planets by observing the slight dimming of a star’s light when a planet passes in front of it (from our viewpoint). As the planet transits the star, it blocks a small fraction of the starlight, causing a temporary drop in brightness.  
+   - **How it works**: High-precision photometers monitor the brightness of stars over time. A periodic dip in brightness suggests a planet orbiting the star.  
+   - **Advantages**: Allows measurement of the planet’s size and orbital period.  
+   - **Limitations**: Only works when the planet’s orbit is aligned edge-on to our line of sight.  
+   - **Examples**: NASA’s Kepler Space Telescope and TESS (Transiting Exoplanet Survey Satellite) use this method.
+
+2. **Radial Velocity Method (Doppler Spectroscopy)**  
+   This technique detects the "

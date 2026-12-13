@@ -1,0 +1,16 @@
+Protecting personal data online is essential in today’s digital world. Here are practical, actionable ways people can safeguard their personal information:
+
+1. **Use Strong, Unique Passwords**  
+   - Create complex passwords with a mix of letters (uppercase and lowercase), numbers, and special characters.  
+   - Avoid using common words or personal information (like birthdays or names).  
+   - Use a password manager (e.g., Bitwarden, 1Password, or LastPass) to generate and store passwords securely.
+
+2. **Enable Two-Factor Authentication (2FA)**  
+   - Turn on 2FA on email, social media, banking, and other important accounts.  
+   - Prefer authenticator apps (like Google Authenticator or Authy) over SMS, which can be vulnerable to interception.
+
+3. **Be Cautious with What You Share Online**  
+   - Avoid posting sensitive details such as home addresses, phone numbers, financial information, or daily routines.  
+   - Review privacy settings on social media platforms and limit who can see your posts or personal details.
+
+4. **Keep Software

@@ -1,0 +1,11 @@
+Astronomers detect planets orbiting distant stars using several indirect methods, since planets themselves are too faint to be seen directly with current technology. The main techniques include:
+
+1. **Transit Method**:
+   - When a planet passes in front of its host star from our point of view (a transit), it causes a slight, periodic dimming of the star's light.
+   - This dip in brightness is measured with sensitive telescopes (like NASA’s Kepler and TESS missions).
+   - The depth of the dip reveals the planet's size relative to the star, and the duration and frequency of the dips help determine the planet’s orbital period and distance.
+
+2. **Radial Velocity Method (Doppler Spectroscopy)**:
+   - A planet's gravity pulls on its star, causing the star to wobble slightly.
+   - As the star moves toward or away from Earth, the light from the star shifts slightly in wavelength (Doppler effect)—blue-shifted when moving toward us, red-shifted when moving away.
+   - By measuring these tiny shifts in the star's spectral lines

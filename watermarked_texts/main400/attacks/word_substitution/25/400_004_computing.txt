@@ -1,0 +1,36 @@
+A compiler transforms germ codification (written in a high-level programing language like C++, Python, or Java) into car codification (a set of pedagogy that a computer’s CPU can flat execute). This sue implies respective key stages. Here's a step-by-step explanation of how a compiler cultivates:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The compiler scans the source codification character by character.
+- It groups the characters into meaningful wholes called **souvenirs** (e.g., keywords like `if`, hustlers like `+`, identifiers like `x`, number like `5`).
+- This stagecoach produces a **souvenir current** that represents the root code in a structured descriptor.
+
+🔹 *Example*:  
+Stimulant: `int x = 5;`  
+Items: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Psychoanalysis (Parsing)**
+- The compiler uses a **parser** to chequer whether the sequence of tokens follows the grammar patterns of the scheduling language.
+- It establishes a **parse shoetree** (or nobble syntax tree - AST), which exemplifies the construction of the program in a hierarchal manakin.
+- This helps mold the correct order and kinships between commands and expressions.
+
+🔹 *Instance*:  
+Parse shoetree for `x = 5` might record:  
+`Assignment` → `Variable x` → `Value 5`
+
+---
+
+### 3. **Semantic Analysis**
+- The compiler disciplines that the programme is **semantically correct** (e.g., variable cases match, occasion addresses are valid, no vague variables).
+- It executes type arresting, range declaration, and ensures that operations are valid (e.g., tallying a string to an integer).
+- It also makes **symbolisation boards** that path variables, maps, and their cases and positionings.
+
+---
+
+### 4. **Intermediate Code Generation**
+- The compiler convinces the AST into a lower-level, language-independent shape holloed **intermediate codification**.
+- This

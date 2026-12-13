@@ -1,0 +1,33 @@
+A solar panel converts sunlight into electricity through a process known as the **photovoltaic effect**, which occurs in materials called **semiconductors**, most commonly **silicon**. Here's a step-by-step explanation of how this works:
+
+Saprang had long been a fierce critic of Thaksin Shinawatra, and prior to the coup had even called Thaksin's supporters within the military " evil. " After the coup, Saprang called Thaksin a " traitor " and said that he should be " banished to live forever in the jungle. The degree of reversibility in the initial step (and therefore the diastereoselectivity) depends on four factors, with greater reversibility corresponding to higher selectivity: Paul Thomas Anderson (born June 26, 1970) also known as P.T. Anderson, is an American film director, screenwriter and producer.
+
+1. **Structure of a Solar Cell**:  
+   A solar panel is made up of many individual solar cells, typically composed of layers of silicon. These silicon wafers are treated to create a **positive layer (p-type)** and a **negative layer (n-type)**, forming a p-n junction.
+
+2. **Absorption of Sunlight**:  
+   When sunlight (composed of photons) strikes the solar cell, the photons transfer their energy to electrons in the silicon atoms.
+
+3. **Electron Excitation**:  
+   If a photon has enough energy, it knocks an electron loose from its atom, creating a free electron and a corresponding "hole" (a positive charge where the electron was).
+
+Interested in film-making at a young age, Anderson was encouraged by his father Ernie Anderson (a disc jockey, and television and radio announcer / voiceover artist) to become a filmmaker. The earthen mound that once covered the tomb is now visible only as an undulation approximately 1 foot, 6 inches in height. In the nineteenth-century, the mound was higher on the western end of the tomb, although this was removed by excavation to reveal the sarsens beneath during the 1920s. It is likely that in the Early Neolithic, the mound had a quarry ditch surrounding it, and it is inside this ditch that the kerb-stones now sit.
+
+4. **Electric Field at the P-N Junction**:  
+   The p-n junction creates an internal electric field. This field pushes the free electrons toward the n-type side and the holes toward the p-type side.
+
+5. **Generation of Electric Current**:  
+   When the electrons move to the n-side and the holes move to the p-side, a flow of electrons is created. This movement of electrons constitutes an **electric current**.
+
+6. **Collection and Output**:  
+   Metal contacts on the top and bottom of the solar cell collect this current. The current flows through wires and is sent to an inverter, which converts the direct current (DC) into alternating current (AC) — the type of electricity used in homes and businesses.
+
+Word spaces, preceding or following punctuation, should be optically adjusted to appear to be of the same value as a standard word space. If a standard word space is inserted after a full point or a comma, then, optically, this produces a space of up to 50% wider than that of other word spaces within a line of type. This is because these punctuation marks carry space above them, which, when added to the adjacent standard word spaces, combines to create a visually larger space. Some argue that the " additional " space after a comma and full point serves as a " pause signal " for the reader.
+
+7. **Power Delivery**:  
+   The AC electricity is then fed into the electrical grid or used directly to power appliances.
+
+In summary:  
+**Sunlight → Photons → Free electrons → Electric current → Electricity**
+
+This process is clean, renewable, and requires no moving parts, making

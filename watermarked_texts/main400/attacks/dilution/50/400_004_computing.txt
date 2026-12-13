@@ -1,0 +1,42 @@
+A compiler transforms source code (written in a high-level programming language like C++, Python, or Java) into machine code (a set of instructions that a computer’s CPU can directly execute). This process involves several key stages. Here's a step-by-step explanation of how a compiler works:
+
+On 27 December 2006, it was revealed that the Cabinet had approved over half a billion baht worth of funding for a 14,000-man secret anti-protest special operations force, of which General Saprang was Commander. The so-called CNS Special Operations Center, funded with 556 million baht diverted from the Defense Ministry, Police Office, and government emergency reserve fund, had been secretly established by the CNS on 1 December 2006 in order to control protests. On April 5, 2011, Fey's autobiography, Bossypants, was released to a positive review from The New York Times. After the band had walked offstage, in a move described by NME as the most meaningful of the concert, the audience faced the troops in the stadium and broke into a spontaneous round of applause, which quickly turned into an ovation — an act which the soldiers mimicked in turn.
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The compiler reads the source code character by character.
+- It groups the characters into meaningful units called **tokens** (e.g., keywords like `if`, operators like `+`, identifiers like `x`, numbers like `5`).
+- This stage produces a **token stream** that represents the source code in a structured form.
+
+🔹 *Example*:  
+Input: `int x = 5;`  
+Tokens: `int`, `x`, `=`, `5`, `;`
+
+The main focus of Voyage is puzzle-solving. The player can move by clicking, and can swivel the camera 360 degrees. There are several types of puzzle in Voyage including those involving native plant life on the moon, mechanical puzzles, audio puzzles, and mathematical puzzles. Many of these puzzles require the player to decipher and use the native language of the moon.
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+- The compiler uses a **parser** to check whether the sequence of tokens follows the grammar rules of the programming language.
+- It builds a **parse tree** (or abstract syntax tree - AST), which represents the structure of the program in a hierarchical form.
+- This helps determine the correct order and relationships between statements and expressions.
+
+🔹 *Example*:  
+Parse tree for `x = 5` might show:  
+`Assignment` → `Variable x` → `Value 5`
+
+---
+
+With the new synagogue, an organ was introduced into religious service. The small minority of Orthodox Jews found this change to be intolerable, and they began to hold their services separately, in rented rooms. James Felici, author of the Complete Manual of Typography, says that the topic of sentence spacing is " the debate that refuses to die...
+
+### 3. **Semantic Analysis**
+- The compiler checks that the program is **semantically correct** (e.g., variable types match, function calls are valid, no undefined variables).
+- It performs type checking, scope resolution, and ensures that operations are valid (e.g., adding a string to an integer).
+- It also builds **symbol tables** that track variables, functions, and their types and locations.
+
+---
+
+### 4. **Intermediate Code Generation**
+- The compiler converts the AST into a lower-level, language-independent form called **intermediate code**.
+- This

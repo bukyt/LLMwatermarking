@@ -1,0 +1,20 @@
+Astronomers detect exoplanets—planets orbiting distant stars—using several key methods. Since these planets are extremely far away and extremely dim compared to their host stars, direct imaging is usually impossible. Instead, scientists rely on indirect techniques that detect the subtle effects of a planet's gravitational influence or physical presence on its star or surrounding environment. Here are the most common methods:
+
+1. **Transit Method**  
+   - A planet passes in front of its host star from our viewpoint, causing a small, periodic dip in the star’s brightness.  
+   - By measuring the depth and duration of the dip, astronomers can determine the planet's size and orbital period.  
+   - This method is especially effective for finding planets with short orbital periods and allows scientists to estimate the planet's density and atmospheric composition (via follow-up spectroscopy).
+
+2. **Radial Velocity (Doppler) Method**  
+   - A planet’s gravity pulls on its star, causing the star to wobble slightly.  
+   - This wobble shifts the star's light spectrum toward the blue end when moving toward Earth and toward the red end when moving away (Doppler shift).  
+   - By detecting these tiny shifts in the star’s spectral lines, astronomers infer the planet's mass and orbital characteristics.  
+   - This method is particularly useful for detecting massive planets close to their stars.
+
+3. **Direct Imaging**  
+   - In this method, astronomers take actual pictures of the planet.  
+   - It works best for young, hot, massive planets that are far from their stars (so they are not overwhelmed by the star’s glare).  
+   - Advanced techniques like coronagraphs or adaptive optics are used to block out the star's light and reveal the faint glow of the planet.
+
+4. **Gravitational Microlensing**  
+   - When a distant star and its planet pass in front of a more distant background star, the gravity of the foreground system acts as

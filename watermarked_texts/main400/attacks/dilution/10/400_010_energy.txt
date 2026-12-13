@@ -1,0 +1,33 @@
+A solar panel converts sunlight into electricity through a process known as the **photovoltaic effect**, which occurs in materials called **semiconductors**, most commonly **silicon**. Here's a step-by-step explanation of how this works:
+
+The main focus of Voyage is puzzle-solving.
+
+1. **Structure of a Solar Cell**:  
+   A solar panel is made up of many individual solar cells, typically composed of layers of silicon. These silicon wafers are treated to create a **positive layer (p-type)** and a **negative layer (n-type)**, forming a p-n junction.
+
+2. **Absorption of Sunlight**:  
+   When sunlight (composed of photons) strikes the solar cell, the photons transfer their energy to electrons in the silicon atoms.
+
+3. **Electron Excitation**:  
+   If a photon has enough energy, it knocks an electron loose from its atom, creating a free electron and a corresponding "hole" (a positive charge where the electron was).
+
+The player can move by clicking, and can swivel the camera 360 degrees.
+
+4. **Electric Field at the P-N Junction**:  
+   The p-n junction creates an internal electric field. This field pushes the free electrons toward the n-type side and the holes toward the p-type side.
+
+5. **Generation of Electric Current**:  
+   When the electrons move to the n-side and the holes move to the p-side, a flow of electrons is created. This movement of electrons constitutes an **electric current**.
+
+6. **Collection and Output**:  
+   Metal contacts on the top and bottom of the solar cell collect this current. The current flows through wires and is sent to an inverter, which converts the direct current (DC) into alternating current (AC) — the type of electricity used in homes and businesses.
+
+There are several types of puzzle in Voyage including those involving native plant life on the moon, mechanical puzzles, audio puzzles, and mathematical puzzles.
+
+7. **Power Delivery**:  
+   The AC electricity is then fed into the electrical grid or used directly to power appliances.
+
+In summary:  
+**Sunlight → Photons → Free electrons → Electric current → Electricity**
+
+This process is clean, renewable, and requires no moving parts, making

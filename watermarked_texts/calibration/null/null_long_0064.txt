@@ -1,0 +1,26 @@
+A compiler turns source code (written in a high-level programming language like C, Java, or Python) into an executable program through a series of well-defined steps. This process involves transforming human-readable code into machine-readable instructions that a computer can execute directly. Here's a step-by-step explanation of how a compiler works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+The source code is broken down into **tokens**—the smallest meaningful units such as keywords, identifiers (like `x` or `main`), operators (`+`, `-`), parentheses, and literals (like numbers or strings).
+
+- Example: The line `int x = 5;` becomes tokens: `int`, `x`, `=`, `5`, `;`
+- This phase uses a **lexer** (or scanner) to identify these tokens.
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+The tokens are organized into a **syntax tree** (also called an abstract syntax tree or AST) based on the rules of the programming language’s grammar.
+
+- The parser checks if the code follows the correct syntax (e.g., correct use of parentheses, proper function declarations).
+- If syntax errors are found (e.g., a missing semicolon), the compiler reports them.
+- The resulting tree represents the structure of the program in a hierarchical way.
+
+---
+
+### 3. **Semantic Analysis**
+The compiler checks whether the code makes logical sense beyond syntax.
+
+- It verifies things like:
+  - Variable types and usage (e.g., using a string where an integer is expected

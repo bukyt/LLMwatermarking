@@ -1,0 +1,27 @@
+A solar panel commutes sunshine into electricity through a action known as the **photovoltaic effect**, which occurs in stuffs named **semiconductors**, most unremarkably **silicon**. Here's a step-by-step explanation of how this ferments:
+
+1. **Construction of a Solar Cellphone**:  
+   A solar gore is made up of many single solar cells, typically composed of levels of silicon. These silicon wafers are treated to create a **positive stratum (p-type)** and a **damaging layer (n-type)**, moulding a p-n junction.
+
+2. **Absorption of Sunshine**:  
+   When sunlight (framed of photons) assumes the solar cubicle, the photons transfer their doe to negatrons in the silicon atoms.
+
+3. **Electron Excitation**:  
+   If a photon has enough vim, it pings an negatron open from its atom, creating a free electron and a corresponding "hole" (a prescribed saddle where the electron was).
+
+4. **Galvanising Orbit at the P-N Colligation**:  
+   The p-n junction produces an interior electric battlefield. This study pushes the absolve negatrons toward the n-type position and the holes toward the p-type incline.
+
+5. **Propagation of Electric Stream**:  
+   When the negatrons move to the n-side and the jams locomote to the p-side, a period of negatrons is created. This motility of negatrons forms an **galvanic current**.
+
+6. **Collection and Output**:  
+   Alloy contacts on the top and ass of the solar cellphone collect this stream. The current flows through wires and is sent to an inverter, which converts the direct stream (DC) into alternating stream (AC) — the type of electricity expended in homes and concerns.
+
+7. **Power Saving**:  
+   The AC electricity is then fed into the electric gridiron or used directly to power gadgets.
+
+In succinct:  
+**Sun → Photons → Justify electrons → Galvanic stream → Electricity**
+
+This treat is fair, renewable, and demands no propelling persona, making

@@ -1,0 +1,36 @@
+A compiler transforms human-readable source code (written in a high-level programming language like Python, C++, or Java) into machine code—binary instructions that a computer's processor can directly execute. This process involves several well-defined stages. Here's a step-by-step explanation of how a compiler works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+The compiler begins by breaking the source code into **tokens**—small, meaningful units such as keywords, identifiers (like variable names), operators, punctuation, and literals (like numbers or strings).
+
+- Example:  
+  Input: `int x = 5;`  
+  Tokens: `int`, `x`, `=`, `5`, `;`
+
+This stage uses a **scanner or lexer** to identify these tokens.
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+The tokens are then structured into a **syntax tree** (also called an abstract syntax tree or AST), which represents the hierarchical structure of the code according to the rules of the programming language’s grammar.
+
+- The parser checks if the code follows the correct syntax (e.g., correct use of parentheses, proper function definitions).
+- If syntax errors are found (like a missing semicolon), the compiler reports them.
+
+---
+
+### 3. **Semantic Analysis**
+This stage checks the **meaning** of the code to ensure it makes sense logically and is valid within the language’s rules.
+
+- It verifies things like:
+  - Variable types and usage (e.g., using a variable before it's declared)
+  - Type compatibility (e.g., adding a string to an integer)
+  - Function calls with correct arguments
+- It builds a **symbol table** to track variables, functions, and their properties (like types and scope).
+
+---
+
+### 4. **Intermediate Code Generation**
+The compiler generates a **machine-independent intermediate representation** (IR), such as three-address code (e.g., `t1 = a + b`), which

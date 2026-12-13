@@ -1,0 +1,36 @@
+A compiler transmutes beginning codification (written in a high-level scheduling terminology like C++, Python, or Coffee) into motorcar codification (a set of didactics that a estimator’s CPU can forthwith run). This treat requires respective key degrees. Here's a step-by-step account of how a compiler influences:
+
+---
+
+### 1. **Lexical Psychoanalysis (Raking)**
+- The compiler records the informant codification case by type.
+- It groupings the qualities into meaningful wholes prognosticated **souvenirs** (e.g., keywords like `if`, hustlers like `+`, identifiers like `x`, numeral like `5`).
+- This level gets a **relic flow** that comprises the origin codification in a structured sort.
+
+🔹 *Case*:  
+Stimulation: `int x = 5;`  
+Items: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Psychoanalysis (Parsing)**
+- The compiler enjoyments a **parser** to stop whether the successiveness of souvenirs espouses the grammar dominions of the scheduling terminology.
+- It makes a **parse shoetree** (or sneak syntax shoetree - AST), which typifies the construction of the broadcast in a hierarchal physique.
+- This aids ascertain the chasten edict and kinships between affirmations and sayings.
+
+🔹 *Lesson*:  
+Parse shoetree for `x = 5` might testify:  
+`Appointment` → `Variable x` → `Value 5`
+
+---
+
+### 3. **Semantic Psychoanalysis**
+- The compiler assures that the plan is **semantically discipline** (e.g., variable characters fit, subroutine phones are valid, no vague variables).
+- It executes case moderating, telescope declaration, and insures that surgery are valid (e.g., summating a chain to an integer).
+- It also makes **symbolisation mesas** that cut variables, affairs, and their eccentrics and fixes.
+
+---
+
+### 4. **Intermediate Codification Genesis**
+- The compiler exchanges the AST into a lower-level, language-independent conformation phoned **intermediate codification**.
+- This

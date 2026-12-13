@@ -1,0 +1,7 @@
+Astronomers detect exoplanets—planets orbiting distant stars—using several key methods. Since these planets are extremely far away and often much fainter than their host stars, direct imaging is impractical. Instead, scientists rely on indirect techniques that detect the subtle effects of a planet's gravity or light on its star. The main methods include:
+
+1. **Transit Method**  
+   When a planet passes in front of its host star (from our viewpoint), it causes a small, periodic dip in the star’s brightness. This dip is measured using telescopes, and the depth and duration of the dip reveal information about the planet’s size and orbit. The transit method is particularly effective for detecting Earth-sized planets and has led to many discoveries, including exoplanets in the habitable zone.
+
+2. **Radial Velocity Method (Doppler Spectroscopy)**  
+   A planet's gravity pulls on its star, causing the star to wobble slightly. This wobble creates tiny shifts in the star’s light spectrum—specifically, a Doppler shift (the light appears slightly bluer

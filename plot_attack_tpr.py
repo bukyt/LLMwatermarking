@@ -1,10 +1,10 @@
 """Bar chart of TPR at 1% FPR before and after each attack at 50% disruption.
 
-Same visual style as ``plot_tournament_sweep.py`` (Pillow, 1200x600, Segoe UI,
-teal = clean / red = attack).
+Uses the calibrated thresholds from ``watermarked_texts/calibration`` (300
+unwatermarked texts), not the old 20-null maximum.
 
-Reads ``watermarked_texts/tpr_by_attack.csv``, writes
-``final/figures/attack_tpr.png``.
+Reads ``watermarked_texts/calibration/attack_stats.csv`` and
+``clean_stats.csv``, writes ``final/figures/attack_tpr.png``.
 
 Usage:  python plot_attack_tpr.py
 """
@@ -16,7 +16,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-DATA = Path("watermarked_texts") / "tpr_by_attack.csv"
+DATA = Path("watermarked_texts") / "main400" / "stats.csv"
+CLEAN = Path("watermarked_texts") / "main400" / "clean_stats.csv"
 OUT = Path("final") / "figures" / "attack_tpr.png"
 
 SS = 2
@@ -59,13 +60,14 @@ def rotated_text(text: str, fnt: ImageFont.FreeTypeFont, fill) -> Image.Image:
 
 def main() -> None:
     with DATA.open(newline="", encoding="utf-8") as stream:
-        rows = [row for row in csv.DictReader(stream) if int(row["requested_pct"]) in (0, 50)]
+        rows = [row for row in csv.DictReader(stream) if int(row["requested_pct"]) == 50]
     by_attack = {row["attack"]: row for row in rows}
-    clean = float(by_attack["none"]["tpr_pct"])
+    with CLEAN.open(newline="", encoding="utf-8") as stream:
+        clean = 100.0 * float(next(csv.DictReader(stream))["tpr_1pct_fpr"])
 
     names = [name for name in ORDER if name != "none"]
     labels = ["Clean"] + [LABELS[name] for name in names]
-    values = [clean] + [float(by_attack[name]["tpr_pct"]) for name in names]
+    values = [clean] + [100.0 * float(by_attack[name]["tpr_published"]) for name in names]
 
     def y_of(value: float) -> float:
         return TOP + (1 - value / 100.0) * (H - TOP - BOTTOM)
@@ -116,10 +118,11 @@ def main() -> None:
     label_font = font(REGULAR, 17)
     axis_font = font(REGULAR, 19)
 
-    draw.text((LEFT * SS, 28 * SS), "Detection falls most under substitution and paraphrase",
+    draw.text((LEFT * SS, 28 * SS), "Detection after the watermark is attacked",
               font=title_font, fill=INK, anchor="la")
     draw.text((LEFT * SS, 74 * SS),
-              "TPR at 1% FPR \u00b7 50% requested disruption \u00b7 20 texts per condition",
+              "TPR at 1% FPR \u00b7 400-token corpus \u00b7 published threshold 0.8836 "
+              "\u00b7 50% requested disruption \u00b7 20 texts per condition",
               font=sub_font, fill=MUTED, anchor="la")
 
     for index, (cx, value) in enumerate(zip(centres, values)):
@@ -129,7 +132,7 @@ def main() -> None:
                                radius=int(4 * SS), fill="white")
         draw.text((cx * SS, y_of(value) * SS - 12 * SS), label,
                   font=value_font, fill=INK, anchor="ms")
-        if index > 0:
+        if index > 0 and value > 0:
             change = value - clean
             draw.text((cx * SS, y_of(value) * SS + 24 * SS), f"{change:+.0f} pp",
                       font=change_font, fill="white", anchor="ms")

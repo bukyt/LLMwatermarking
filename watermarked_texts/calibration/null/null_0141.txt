@@ -1,0 +1,11 @@
+Astronomers use several methods to detect planets orbiting distant stars. Since planets are too faint and far away to be seen directly, scientists rely on indirect techniques that observe the effects planets have on their host stars. Here are the primary methods:
+
+1. **Transit Method**  
+   This method detects a planet when it passes in front of its host star from our viewpoint, causing a small, periodic dip in the star’s brightness.  
+   - As the planet transits, it blocks a tiny fraction of the star’s light (often less than 1%).  
+   - By measuring the depth and timing of these dips, astronomers can determine the planet's size, orbital period, and sometimes its orbit inclination.  
+   - The Kepler Space Telescope and the Transiting Exoplanet Survey Satellite (TESS) are key instruments using this method.  
+   - A transit can also reveal atmospheric composition via *transit spectroscopy* by analyzing how starlight changes as it passes through the planet’s atmosphere.
+
+2. **Radial Velocity Method (Doppler Spectroscopy)**  
+   This method detects

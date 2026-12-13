@@ -1,0 +1,8 @@
+A compiler transforms source code (written in a high-level programming language like C++, Python, or Java) into machine code (a set of The compiler reads the character of the source code by character. - It groups characters into significant units called **tokens** (e.g. keywords such as `if`, operators such as `+`, identifiers such as `x`, numbers such as `5`). - This step produces a **token** stream that represents the source code in a structured form. - *Example*: Enter: `int x = 5;` Tokens: `int`, `x`, ``; `## 2. **Syntax Analysis (Parsing)** - The compiler uses a **parser** to check whether the sequence of tokens follows the grammar rules of the programming language. - It builds a **parse** tree (or an abstract syntax tree - AST)** - The compiler uses a **parse** variable to determine the order of the variables. valid (e.g., adding a string to an integer).
+- It also builds **symbol tables** that track variables, functions, and their types and locations.
+
+---
+
+### 4. **Intermediate Code Generation**
+- The compiler converts the AST into a lower-level, language-independent form called **intermediate code**.
+- This

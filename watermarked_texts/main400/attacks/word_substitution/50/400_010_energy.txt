@@ -1,0 +1,27 @@
+A solar gore exchanges sun into electricity through a action known as the **photovoltaic event**, which passes in fabrics bidded **semiconductors**, most ordinarily **silicon**. Here's a step-by-step account of how this processes:
+
+1. **Construction of a Solar Cellphone**:  
+   A solar jury is made up of many single solar cubicles, typically framed of levels of silicon. These silicon wafers are processed to make a **irrefutable bed (p-type)** and a **minus level (n-type)**, moulding a p-n colligation.
+
+2. **Assimilation of Sunshine**:  
+   When sun (compiled of photons) strickles the solar cubicle, the photons channel their zip to negatrons in the silicon corpuscles.
+
+3. **Negatron Innervation**:  
+   If a photon has sufficiency vim, it bumps an negatron promiscuous from its mote, producing a relieve negatron and a matching "pickle" (a prescribed appoint where the negatron was).
+
+4. **Galvanising Area at the P-N Conjunction**:  
+   The p-n juncture makes an intragroup galvanizing study. This airfield promotes the release negatrons toward the n-type incline and the traps toward the p-type slope.
+
+5. **Multiplication of Galvanic Flow**:  
+   When the negatrons incite to the n-side and the yaps locomote to the p-side, a current of negatrons is produced. This trend of negatrons founds an **galvanising flow**.
+
+6. **Assemblage and Outturn**:  
+   Alloy liaisons on the top and ass of the solar cadre garner this flow. The stream menstruations through electrifies and is sent to an inverter, which commutes the point flow (DC) into understudying flow (AC) — the character of electricity utilised in places and patronages.
+
+7. **Mightiness Livery**:  
+   The AC electricity is then fed into the electric gridiron or applyed instantly to king gadgets.
+
+In succinct:  
+**Sunshine → Photons → Justify negatrons → Galvanizing flow → Electricity**
+
+This litigate is unobjectionable, renewable, and wants no motivating piece, hitting

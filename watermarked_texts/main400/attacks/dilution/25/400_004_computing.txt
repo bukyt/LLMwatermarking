@@ -1,0 +1,42 @@
+A compiler transforms source code (written in a high-level programming language like C++, Python, or Java) into machine code (a set of instructions that a computer’s CPU can directly execute). This process involves several key stages. Here's a step-by-step explanation of how a compiler works:
+
+The alkali metal and zinc antimonides, such as Na3Sb and Zn3Sb2, are more reactive. Treating these antimonides with acid produces the unstable gas stibine, SbH
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The compiler reads the source code character by character.
+- It groups the characters into meaningful units called **tokens** (e.g., keywords like `if`, operators like `+`, identifiers like `x`, numbers like `5`).
+- This stage produces a **token stream** that represents the source code in a structured form.
+
+🔹 *Example*:  
+Input: `int x = 5;`  
+Tokens: `int`, `x`, `=`, `5`, `;`
+
+The rectory, located just south of the church, was designed in Neoclassical style, with Romanesque Revival elements. It is a rectangular house measuring 40 feet (12 m) wide by 57 feet (17 m) long, with eight rooms in two stories.
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+- The compiler uses a **parser** to check whether the sequence of tokens follows the grammar rules of the programming language.
+- It builds a **parse tree** (or abstract syntax tree - AST), which represents the structure of the program in a hierarchical form.
+- This helps determine the correct order and relationships between statements and expressions.
+
+🔹 *Example*:  
+Parse tree for `x = 5` might show:  
+`Assignment` → `Variable x` → `Value 5`
+
+---
+
+Like the church, it is made of mosaic gray brick. Word spaces, preceding or following punctuation, should be optically adjusted to appear to be of the same value as a standard word space.
+
+### 3. **Semantic Analysis**
+- The compiler checks that the program is **semantically correct** (e.g., variable types match, function calls are valid, no undefined variables).
+- It performs type checking, scope resolution, and ensures that operations are valid (e.g., adding a string to an integer).
+- It also builds **symbol tables** that track variables, functions, and their types and locations.
+
+---
+
+### 4. **Intermediate Code Generation**
+- The compiler converts the AST into a lower-level, language-independent form called **intermediate code**.
+- This

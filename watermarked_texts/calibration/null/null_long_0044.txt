@@ -1,0 +1,27 @@
+A compiler transforms human-readable source code (written in a high-level programming language like C, Python, or Java) into machine code that a computer's processor can directly execute. This process involves several well-defined stages. Here's a step-by-step explanation of how a compiler turns source code into a program:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The source code is read character by character.
+- The compiler breaks it down into **tokens** — meaningful units like keywords (`if`, `for`), identifiers (variable names), operators (`+`, `-`), and literals (`3`, `"hello"`).
+- This stage produces a **token stream** that represents the source code in a structured form.
+
+> Example:  
+> Input: `int x = 5;`  
+> Tokens: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+- The token stream is parsed according to the rules of the language's grammar (syntax).
+- The parser builds a **syntax tree** (also called an abstract syntax tree or AST), which represents the hierarchical structure of the program.
+- This tree captures how statements and expressions are structured (e.g., an `if` statement with a condition and a body).
+
+> Example:  
+> The `if (x > 5) { ... }` statement becomes a node with a condition (`x > 5`) and a block of code.
+
+---
+
+### 3. **Semantic Analysis**
+- The compiler checks if the program makes logical

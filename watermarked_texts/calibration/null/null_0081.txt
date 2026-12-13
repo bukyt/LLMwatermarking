@@ -1,0 +1,11 @@
+Astronomers detect planets orbiting distant stars using several indirect methods, as planets are too small and too far away to be seen directly with current technology. The main techniques include:
+
+1. **Transit Method**:
+   - This method detects a planet when it passes in front of its host star from our point of view, causing a slight dip in the star's brightness.
+   - The depth and duration of the dip provide information about the planet's size and orbital period.
+   - NASA's Kepler Space Telescope and the Transiting Exoplanet Survey Satellite (TESS) have used this method to discover thousands of exoplanets.
+
+2. **Radial Velocity (Doppler) Method**:
+   - As a planet orbits its star, it causes the star to "wobble" slightly due to gravitational pull.
+   - This wobble results in a periodic shift in the star's light spectrum—toward blue when moving toward us, and red when moving away (Doppler effect).
+   - By measuring these tiny shifts in the star's spectral lines, astronomers can infer the planet’s mass

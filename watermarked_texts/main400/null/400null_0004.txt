@@ -1,0 +1,30 @@
+A compiler transforms human-readable source code (written in a high-level programming language like C, Python, or Java) into machine code that a computer's processor can execute. This process involves several well-defined stages. Here’s a step-by-step explanation of how a compiler works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The source code is read character by character.
+- The compiler breaks it down into **tokens**, which are meaningful units like keywords (`if`, `for`), identifiers (variable names), operators (`+`, `==`), and punctuation.
+- Example:  
+  `int x = 5;` → tokens: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntactic Analysis (Parsing)**
+- The sequence of tokens is analyzed to ensure it follows the **grammar rules** of the programming language.
+- The parser builds a **syntax tree** (also called an abstract syntax tree or AST), which represents the structure of the program in a hierarchical way.
+- Example: The expression `x + 5` becomes a tree with `+` as the root and `x` and `5` as its children.
+
+---
+
+### 3. **Semantic Analysis**
+- The compiler checks that the program is **semantically correct** — that variables are declared, types are consistent, and operations are valid.
+- It may perform **type checking**, scope resolution, and generate symbol tables (a list of declared variables, their types, and locations).
+- Example: It checks that you’re not using a variable before declaring it, or that you’re adding a string to a number.
+
+---
+
+### 4. **Intermediate Code Generation**
+- The AST is converted into an **intermediate representation (IR)** — a lower-level, platform-independent form of code.
+- This IR is easier to optimize and can be used across different target architectures.
+- Common examples: Three-address code, bytecode

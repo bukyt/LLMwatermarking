@@ -1,0 +1,13 @@
+Inflation affects household purchasing power by reducing the amount of goods and services that a given amount of money can buy over time.
+
+Here’s how this works:
+
+1. **Definition of Purchasing Power**: Purchasing power refers to the value of a currency expressed in terms of the goods and services that one unit of money can buy. When inflation rises, prices for goods and services increase, meaning each unit of currency buys less.
+
+2. **Erosion of Real Income**: If a household’s income remains constant or grows slower than the inflation rate, their real income—the amount of money they can actually spend—decreases. For example, if inflation is 5% per year and a household earns a fixed salary, after one year, the same salary will buy only about 95% of what it could before inflation.
+
+3. **Reduced Ability to Afford Essentials**: As prices rise, households may find it harder to afford basic necessities like food, housing, transportation, and healthcare. This can lead to difficult trade-offs, such as cutting back on non-essential spending or working longer hours to keep up with rising costs.
+
+4. **Impact on Savings and Investments**: Inflation reduces the real value of savings. Money saved today will go further in the future if inflation is low. However, if inflation is high, the value of savings decreases, and the return on savings or fixed-income investments (like bonds) may not keep pace with rising prices.
+
+5. **Wealth Redistribution**: Inflation can disproportionately affect lower-income households, who spend a larger share of their income on

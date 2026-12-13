@@ -1,0 +1,2 @@
+n_texts,mean_posterior,tpr_1pct_fpr,tpr_ci_lower,tpr_ci_upper,tpr_5pct_fpr,auc_vs_null
+20,0.6041478324681521,0.25,0.11186005278940309,0.4687050099580636,0.45,0.8314999999999999

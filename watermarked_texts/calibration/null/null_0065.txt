@@ -1,0 +1,10 @@
+Sleep is critically important for memory and learning because it plays a key role in the consolidation, integration, and reorganization of information acquired during the day. Here’s how and why sleep supports these processes:
+
+1. **Memory Consolidation**:  
+   During sleep, especially during **slow-wave sleep (SWS)** and **rapid eye movement (REM) sleep**, the brain processes and strengthens memories. This process, known as *consolidation*, transfers short-term memories (which are fragile and temporary) into long-term storage. For example, after studying for a test, sleep helps stabilize and retain the information so it can be recalled later.
+
+2. **Synaptic Homeostasis**:  
+   Sleep allows the brain to "prune" unnecessary synaptic connections and strengthen important ones. During wakefulness, synapses become more active and dense, which can lead to neural overload. Sleep helps restore balance by reducing weaker connections and reinforcing the most relevant pathways—this process is known as synaptic downscaling and is essential for efficient learning.
+
+3. **Transfer of Information to Long-Term Storage**:  
+   Sleep, particularly REM sleep

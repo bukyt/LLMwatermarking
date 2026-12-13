@@ -1,0 +1,12 @@
+Building design plays a crucial role in improving energy efficiency by minimizing energy consumption for heating, cooling, lighting, ventilation, and appliances. Thoughtful design choices can significantly reduce a building's environmental impact and lower operational costs. Here's how:
+
+1. **Optimal Orientation and Site Layout**  
+   Positioning buildings to take advantage of natural sunlight (e.g., south-facing windows in the Northern Hemisphere) maximizes passive solar heating during winter. Similarly, shading elements like overhangs or vegetation can block excessive summer sun, reducing the need for air conditioning.
+
+2. **High-Performance Envelope (Building Shell)**  
+   Using energy-efficient insulation, high-performance windows, and weatherproofing reduces heat transfer. A well-insulated wall, roof, and foundation minimizes heat loss in winter and heat gain in summer, reducing the load on heating and cooling systems.
+
+3. **Passive Solar Design**  
+   Designing with thermal mass materials (like concrete or brick) that absorb and store solar heat during the day and release it slowly at night helps maintain stable indoor temperatures without relying heavily on mechanical systems.
+
+4.

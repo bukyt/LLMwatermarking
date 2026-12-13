@@ -1,0 +1,36 @@
+A compiler translates reference codification (written in a high-level programing words like C++, Python, or Coffee) into automobile codification (a set of direction that a estimator’s CPU can instantly fulfill). This litigate regards various key stagecoaches. Here's a step-by-step account of how a compiler forms:
+
+---
+
+### 1. **Lexical Psychoanalysis (Reading)**
+- The compiler says the root codification fibre by quality.
+- It radicals the references into meaningful wholes bidded **items** (e.g., keywords like `if`, hustlers like `+`, identifiers like `x`, numeral like `5`).
+- This point gets a **keepsake flow** that symbolizes the beginning codification in a structured chassis.
+
+🔹 *Case*:  
+Comment: `int x = 5;`  
+Relics: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Psychoanalysis (Parsing)**
+- The compiler functions a **parser** to jibe whether the succession of keepsakes succeeds the grammar rulers of the scheduling lyric.
+- It progresses a **parse corner** (or pinch syntax shoetree - AST), which maps the construction of the platform in a hierarchal build.
+- This facilitates mold the set rescript and kinships between arguments and formulations.
+
+🔹 *Instance*:  
+Parse shoetree for `x = 5` might render:  
+`Appointment` → `Variable x` → `Value 5`
+
+---
+
+### 3. **Semantic Psychoanalysis**
+- The compiler conditions that the programme is **semantically redress** (e.g., variable characters couple, office names are valid, no vague variables).
+- It executes case chinking, setting settlement, and ascertains that performance are valid (e.g., appending a strand to an integer).
+- It also makes **symbolisation mesas** that raceway variables, procedures, and their eccentrics and localizations.
+
+---
+
+### 4. **Intermediate Codification Genesis**
+- The compiler exchanges the AST into a lower-level, language-independent course cryed **intermediate codification**.
+- This

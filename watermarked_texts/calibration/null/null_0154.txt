@@ -1,0 +1,11 @@
+Tectonic plates create mountain ranges primarily through the process of **plate collisions**, which occur at **convergent plate boundaries**. Here's a step-by-step explanation of how this works:
+
+1. **Plate Movement**: The Earth’s lithosphere is divided into large, rigid plates that float on the semi-fluid asthenosphere beneath. These plates move due to convection currents in the mantle.
+
+2. **Convergent Boundary Collision**: At convergent boundaries, two tectonic plates move toward each other. Depending on the types of plates involved, different mountain-forming processes occur:
+
+   - **Oceanic-Continental Collision** (e.g., the Andes Mountains):
+     - An oceanic plate (denser) collides with a continental plate (less dense).
+     - The denser oceanic plate is forced **under** the continental plate in a process called **subduction**.
+     - As the oceanic plate sinks, it melts and releases water and gases, which reduce the melting point of the continental crust.
+     - This causes the continental crust to **thicken and uplift**,

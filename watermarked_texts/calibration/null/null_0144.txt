@@ -1,0 +1,18 @@
+A compiler transforms source code (written in a high-level programming language like C, Java, or Python) into a machine-executable program through a series of well-defined steps. Here's a step-by-step explanation of how this process works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+The compiler begins by breaking the source code into a sequence of *tokens*.  
+- A **token** is the smallest meaningful unit of code (e.g., keywords like `if`, operators like `+`, identifiers like `x`, or numbers like `42`).
+- A **lexer** (or scanner) reads the source code character by character and groups them into tokens.
+
+**Example**:  
+Input: `int x = 5;`  
+Tokens: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+The tokens are then organized into a structured format called a *syntax tree* (or parse tree).  
+- A **parser** checks whether the sequence of tokens follows the grammar rules of the programming language.

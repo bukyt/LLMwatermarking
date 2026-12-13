@@ -1,0 +1,9 @@
+Recycling aluminum and recycling paper differ significantly in terms of process, energy efficiency, environmental impact, and downstream applications. Here's a detailed comparison:
+
+### 1. **Energy Efficiency**
+- **Aluminum**: Recycling aluminum saves up to **95%** of the energy required to produce new aluminum from raw bauxite ore. The process involves melting down scrap aluminum, which requires far less energy than extracting and refining aluminum from raw materials.
+- **Paper**: Recycling paper saves about **40% to 60%** of the energy needed to make new paper from virgin wood pulp. However, the energy savings are less than with aluminum because paper recycling involves more complex chemical and mechanical treatments.
+
+### 2. **Process Complexity**
+- **Aluminum**: The process is relatively straightforward—aluminum scrap is collected, cleaned (to remove contaminants like paint or dirt), sorted, and then melted in furnaces. It can be recycled indefinitely without losing quality.
+- **Paper**: Paper recycling is more complex and involves multiple steps: sorting by type (e.g., office paper vs. newsprint), de-

@@ -1,0 +1,22 @@
+Astronomers detect planets orbiting distant stars using several indirect methods, since planets themselves are too faint to be seen directly with current technology. Here are the most common techniques:
+
+1. **Transit Method**:
+   - When a planet passes in front of its host star (from our viewpoint), it causes a small, periodic dip in the star’s brightness.
+   - This dip is measured using telescopes, and the depth and duration of the dip reveal information about the planet’s size and orbital period.
+   - The method is especially effective for detecting planets that orbit close to their stars and is used by missions like NASA’s Kepler and TESS.
+
+2. **Radial Velocity (Doppler) Method**:
+   - A planet's gravity pulls on its star, causing the star to wobble slightly.
+   - This motion causes a shift in the star’s light spectrum: the light shifts toward the blue end when the star moves toward us and toward the red end when it moves away.
+   - By measuring these tiny shifts (using high-precision spectrographs), astronomers can infer the presence of a planet, estimate its mass, and determine its orbital period.
+   - This method is particularly useful for detecting massive planets in close orbits.
+
+3. **Direct Imaging**:
+   - In this method, astronomers take actual images of planets outside our solar system.
+   - This is extremely challenging because planets are much fainter than their host stars and are often obscured by starlight.
+   - Advanced techniques, such as adaptive optics and coronagraphs, block out the star’s light to reveal nearby planets.
+   - This method is best suited for detecting large, young planets far from their stars.
+
+4. **Gravitational Microlensing**:
+   - When a star with a planet passes directly in front of another star from our perspective, the gravity of the foreground star (and its planet) bends and magnifies the light from the background star.
+   - The resulting light curve

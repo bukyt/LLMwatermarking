@@ -1,0 +1,36 @@
+A compiler transforms **source code** (written in a high-level programming language like C, Python, or Java) into a **machine-executable program** (binary code that a computer's CPU can run). This process involves several well-defined stages. Here's a step-by-step explanation of how a compiler works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The source code is read character by character.
+- The compiler breaks it down into **tokens**, such as keywords (`if`, `for`), identifiers (`x`, `main`), operators (`+`, `==`), and punctuation.
+- This stage uses a **lexer** (or scanner) to group characters into meaningful units.
+
+> Example:  
+> `int x = 5;` → tokens: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+- The sequence of tokens is checked against the **grammar rules** of the programming language.
+- A **parser** builds a **parse tree** (or abstract syntax tree, or AST) that represents the structure of the code.
+- This ensures the code follows valid syntax (e.g., proper parentheses, correct statement order).
+
+> Example:  
+> The parser confirms that `x = 5` is a valid assignment and that the `int` keyword is correctly used.
+
+---
+
+### 3. **Semantic Analysis**
+- The compiler checks whether the code makes **semantic sense**.
+- It verifies things like:
+  - Variable declarations and usage (e.g., using `x` before it’s defined).
+  - Type compatibility (e.g., adding an integer to a string).
+  - Function calls with correct arguments.
+- This stage builds **symbol tables** to track variables, functions, and their types.
+
+---
+
+### 4. **Intermediate Code Generation**
+- The compiler generates an **intermediate representation (IR)** — a lower-level, platform-independent

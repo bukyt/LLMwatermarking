@@ -1,0 +1,9 @@
+Urban trees play a vital role in mitigating the effects of heat waves through several key mechanisms:
+
+1. **Shading**: Tree canopies block direct sunlight from reaching the ground, significantly reducing surface and air temperatures. This shading effect lowers the temperature of sidewalks, roads, rooftops, and buildings, which are common sources of urban heat.
+
+2. **Evapotranspiration**: Trees release water vapor into the atmosphere through a process called evapotranspiration, where water evaporates from their leaves. This process cools the surrounding air, similar to how sweat cools the human body. Even in hot, dry conditions, this natural cooling effect helps reduce ambient temperatures.
+
+3. **Albedo Effect**: Tree canopies can increase the albedo (reflectivity) of surfaces in urban areas. While trees themselves are not highly reflective, the shade they provide reduces the amount of solar radiation absorbed by dark surfaces like asphalt and concrete, which tend to heat up rapidly and contribute to the urban heat island effect.
+
+4. **Reducing the Urban Heat Island Effect**: Cities tend to be significantly hotter than surrounding rural areas due to

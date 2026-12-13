@@ -1,0 +1,9 @@
+A solar panel converts sunlight into electricity through a process known as the **photovoltaic effect**, which occurs in materials called **semiconductors**, most **Structure of a solar cell**: A solar panel consists of many solar cells, usually composed of silicon layers. These silicon wafers are treated to create a **positive layer (type p)** and a **negative layer (type n)**, forming a p-n junction. 2. **Absorption of sunlight**: When sunlight (composed of photons) strikes the solar cell, the photons transfer their energy to electrons in silicon atoms. 3. **Electrical exclusion**: If a photon has enough energy, it strikes a loose electron of its atom, creating a free electron and a corresponding "hole" (a positive charge where the electron was). 4. **Electric field at the P-N** junction: The p-n junction creates an internal electric field. This field pushes the free electrons to the n-type side and holes to the current p-type side. (AC) — the type of electricity used in homes and businesses.
+
+7. **Power Delivery**:  
+   The AC electricity is then fed into the electrical grid or used directly to power appliances.
+
+In summary:  
+**Sunlight → Photons → Free electrons → Electric current → Electricity**
+
+This process is clean, renewable, and requires no moving parts, making

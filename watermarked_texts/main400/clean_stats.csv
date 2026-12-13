@@ -1,0 +1,2 @@
+n_texts,mean_posterior,tpr_1pct_fpr,auc
+20,0.7948189401999116,0.7,0.972

@@ -1,0 +1,33 @@
+A solar panel converts sunlight into electricity through a process known as the **photovoltaic effect**, which occurs in materials called **semiconductors**, most commonly **silicon**. Here's a step-by-step explanation of how this works:
+
+The Norfolk Southern Railway mainline from Harrisburg to Buffalo, New York, runs through the center of Lock Haven. On the east side of town, it connects to the Nittany and Bald Eagle Railroad, a short line. Trains serving Lock Haven carry only freight.
+
+1. **Structure of a Solar Cell**:  
+   A solar panel is made up of many individual solar cells, typically composed of layers of silicon. These silicon wafers are treated to create a **positive layer (p-type)** and a **negative layer (n-type)**, forming a p-n junction.
+
+2. **Absorption of Sunlight**:  
+   When sunlight (composed of photons) strikes the solar cell, the photons transfer their energy to electrons in the silicon atoms.
+
+3. **Electron Excitation**:  
+   If a photon has enough energy, it knocks an electron loose from its atom, creating a free electron and a corresponding "hole" (a positive charge where the electron was).
+
+The City of Lock Haven operates the William T. Piper Memorial Airport, a general aviation facility with a paved runway, runway lighting, paved taxiways, a tie-down area, and hangar spaces.
+
+4. **Electric Field at the P-N Junction**:  
+   The p-n junction creates an internal electric field. This field pushes the free electrons toward the n-type side and the holes toward the p-type side.
+
+5. **Generation of Electric Current**:  
+   When the electrons move to the n-side and the holes move to the p-side, a flow of electrons is created. This movement of electrons constitutes an **electric current**.
+
+6. **Collection and Output**:  
+   Metal contacts on the top and bottom of the solar cell collect this current. The current flows through wires and is sent to an inverter, which converts the direct current (DC) into alternating current (AC) — the type of electricity used in homes and businesses.
+
+No commercial, charter, or freight services are available at this airport. WASP-13b is a transiting planet with an estimated mass that is (including limb darkening) 0.477 times that of Jupiter and a radius that is 1.389 times Jupiter's radius.
+
+7. **Power Delivery**:  
+   The AC electricity is then fed into the electrical grid or used directly to power appliances.
+
+In summary:  
+**Sunlight → Photons → Free electrons → Electric current → Electricity**
+
+This process is clean, renewable, and requires no moving parts, making

@@ -1,0 +1,9 @@
+Probability is useful in everyday decisions because it helps individuals assess the likelihood of different outcomes, allowing for more informed, rational, and balanced choices. Here are several key reasons why probability plays a vital role in daily life:
+
+1. **Risk Assessment**: Probability helps people evaluate risks in decisions like driving, investing, or choosing a medical treatment. For example, knowing the probability of a car accident based on weather or road conditions can influence whether someone chooses to drive or take public transportation.
+
+2. **Making Predictions**: In daily activities—such as forecasting the weather, estimating how long a task will take, or deciding which restaurant to visit—probability enables people to make reasonable predictions based on past experiences or data.
+
+3. **Financial Decisions**: When choosing between different investment options, people use probability to estimate potential returns and risks. For instance, understanding the probability of a stock rising or falling helps in deciding whether to invest or save.
+
+4. **Health and Medicine**: Patients and doctors use probability to assess the chances of disease, the effectiveness of treatments, or the likelihood of side effects. This helps in making decisions about preventive

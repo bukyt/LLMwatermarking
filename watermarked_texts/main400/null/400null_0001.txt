@@ -1,0 +1,20 @@
+Astronomers detect planets orbiting distant stars using several sophisticated techniques, as direct imaging of exoplanets (planets outside our solar system) is extremely challenging due to the vast distance and the overwhelming brightness of the stars compared to the faint light from the planets. Below are the main methods used:
+
+1. **Transit Method**  
+   - This method detects a planet when it passes in front of its host star from our viewpoint, causing a slight, periodic dimming of the star’s light.  
+   - The depth and duration of the dip in brightness can reveal the planet’s size, orbital period, and sometimes its orbit’s inclination.  
+   - The James Webb Space Telescope and space-based missions like NASA’s Kepler and TESS (Transiting Exoplanet Survey Satellite) use this method to discover thousands of exoplanets.
+
+2. **Radial Velocity (Doppler) Method**  
+   - As a planet orbits its star, it exerts a gravitational tug, causing the star to wobble slightly.  
+   - This wobble causes periodic shifts in the star’s light spectrum due to the Doppler effect—light moves blueshifted when the star moves toward us and redshifted when it moves away.  
+   - By measuring these tiny shifts, astronomers can infer the planet’s mass and orbital period.  
+   - This method is especially effective for detecting massive planets close to their stars.
+
+3. **Direct Imaging**  
+   - In this method, astronomers take actual photographs of the planet, using advanced adaptive optics and coronagraphs to block the star’s bright light.  
+   - This technique works best for large, young, and distant planets that are far from their host stars (e.g., hot Jupiters or exoplanets in wide orbits).  
+   - Direct imaging is rare and provides detailed information about a planet’s atmosphere and temperature.
+
+4. **Gravitational Microlensing**  
+   - When a foreground star (

@@ -1,0 +1,38 @@
+A compiler transforms human-readable source code (written in a high-level programming language like C, Python, or Java) into machine code—a set of instructions that a computer's processor can directly execute. This process involves several well-defined stages. Here's a step-by-step explanation of how a compiler works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+The compiler starts by breaking the source code into **tokens**—the smallest meaningful units. For example:
+- Keywords: `if`, `for`, `while`
+- Identifiers: `x`, `myFunction`
+- Operators: `+`, `=`, `==`
+- Literals: `5`, `"hello"`
+
+This stage uses a **lexer** (or scanner) to read the input character by character and group them into tokens.
+
+> ✅ Output: A stream of tokens (e.g., `IF`, `IDENTIFIER`, `EQUAL`, `NUMBER`)
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+The tokens are then analyzed to check if they form valid statements according to the language's **grammar**. A **parser** builds a **syntax tree** (also called an abstract syntax tree or AST), which represents the hierarchical structure of the program.
+
+For example:
+```c
+if (x > 5) {
+    y = x * 2;
+}
+```
+→ The parser constructs a tree showing the `if` statement, its condition, and the body.
+
+> ✅ Output: A syntax tree (AST) representing the program structure
+
+---
+
+### 3. **Semantic Analysis**
+This stage checks whether the program is **semantically correct**—does it use variables that have been declared? Are types consistent? Are there function calls on undefined functions?
+
+The compiler builds a **symbol table** to track variables, functions, and their types, scope, and memory locations.
+
+> ✅ Output: Errors (e.g., "variable not declared") and a refined symbol

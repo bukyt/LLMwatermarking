@@ -1,0 +1,36 @@
+A compiler transforms source code (written in a high-level programming language like C++, Python, or Java) into machine code (a set of The process of executing instructions by a computer's CPU involves several key stages. Here's a step-by-step explanation of how a compiler functions:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The compiler processes the source code character by character.
+- It groups characters into meaningful units called **tokens** (e.g., keywords like `if`, operators like `+`, identifiers like `x`, numbers like `5`).
+- This stage generates a **token stream** that represents the source code in a structured format.
+
+🔹 *Example*:  
+Input: `int x = 5;`  
+Tokens: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+- The compiler uses a **parser** to verify if the sequence of tokens adheres to the grammar rules of the programming language.
+- It constructs a **parse tree** (or abstract syntax tree - AST), which represents the structure of the program in a hierarchical manner.
+- This aids in determining the correct order and relationships between statements and expressions.
+
+🔹 *Example*:  
+Parse tree for `x = 5` might show:  
+`Assignment` → `Variable x` → `Value 5`
+
+---
+
+### 3. **Semantic Analysis**
+- The compiler ensures the program is **semantically correct** (e.g., variable types match, function calls are valid, no undefined variables).
+- It performs type checking, scope resolution, and confirms that operations are valid. valid (e.g., adding a string to an integer).
+- It also builds **symbol tables** that track variables, functions, and their types and locations.
+
+---
+
+### 4. **Intermediate Code Generation**
+- The compiler converts the AST into a lower-level, language-independent form called **intermediate code**.
+- This

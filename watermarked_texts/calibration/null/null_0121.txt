@@ -1,0 +1,12 @@
+Astronomers detect planets orbiting distant stars using several key methods, each relying on subtle signs of planetary presence that can be observed through telescopes and sensitive instruments. Here are the most common and effective techniques:
+
+1. **Transit Method**  
+This method detects planets when a planet passes in front of its host star from our point of view. As the planet transits, it blocks a small fraction of the star’s light, causing a periodic dip in brightness. By measuring the depth and timing of these dips, astronomers can infer:
+- The planet’s size (from the depth of the dip)
+- The orbital period (from the time between transits)
+- The planet’s orbital distance (from the transit timing)
+
+This method is highly effective for finding Earth-sized planets and has led to the discovery of thousands of exoplanets, especially by space telescopes like NASA’s *Kepler* and *TESS*.
+
+2. **Radial Velocity Method (Doppler Spectroscopy)**  
+This technique detects the gravitational "wobble" of a star caused by an orbiting planet. As a

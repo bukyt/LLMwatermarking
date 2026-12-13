@@ -1,0 +1,15 @@
+Tectonic plates create mountain ranges primarily through the process of **convergent plate boundaries**, where two plates move toward each other. The specific type of collision and the nature of the plates involved determine the kind of mountain range that forms. Here's a step-by-step explanation:
+
+1. **Plate Movement and Convergence**:  
+   Tectonic plates are large sections of Earth's lithosphere that float on the semi-fluid asthenosphere beneath. When two plates converge (move toward each other), immense pressure builds up at their boundary.
+
+2. **Types of Convergent Boundaries**:
+
+   - **Oceanic-Continental Convergence** (e.g., the Andes Mountains):  
+     An oceanic plate collides with a continental plate. The denser oceanic plate is subducted (forced downward) into the mantle, while the less dense continental plate remains above. The intense pressure and heat cause the crust to fold, fault, and uplift, forming massive mountain ranges. The Andes in South America are a classic example.
+
+   - **Oceanic-Oceanic Convergence** (e.g., the Mariana Trench and associated islands):  
+     Two oceanic plates collide. The denser plate is subducted, and the other rises to form island arcs. These can create mountain ranges, though often less extensive than continental ones.
+
+   - **Continental-Continental Convergence** (e.g., the Himalayas):  
+     Two continental plates collide. Since continental crust is less dense and buoyant, neither plate is subducted. Instead, the crust

@@ -1,0 +1,22 @@
+A compiler transforms human-readable source code (like C, C++, or Java) into machine-executable instructions (machine code) that a computer's processor can run. This process involves several well-defined stages, each refining the code to make it more efficient, correct, and suitable for execution. Here’s a step-by-step explanation of how a compiler works:
+
+---
+
+### 1. **Lexical Analysis (Scanning)**
+- The compiler reads the source code character by character.
+- It breaks the code into meaningful units called **tokens** (e.g., keywords like `if`, operators like `+`, identifiers like `x`, punctuation like `;`).
+- This stage produces a **token stream** that represents the source code in a structured form.
+
+👉 *Example:*  
+Input: `int x = 5;`  
+Tokens: `int`, `x`, `=`, `5`, `;`
+
+---
+
+### 2. **Syntax Analysis (Parsing)**
+- The token stream is parsed to check if it follows the grammatical rules of the programming language (the language’s syntax).
+- The parser builds a **parse tree** or **abstract syntax tree (AST)** that represents the structure of the program (e.g., expressions, statements, function calls).
+- If the syntax is invalid (e.g., a missing semicolon), a syntax error is reported.
+
+👉 *Example:*  
+The parse tree for `x = 5 + 3;` might show a root node with a variable assignment, containing a variable `x`, an equals sign, and a binary
